@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Patapon 3 Companion",
+    "slug": "patapon-companion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "patapon-companion",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0D0D11",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.pataponcompanion.app",
+      "versionCode": 1,
+      "backgroundColor": "#0D0D11",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#0D0D11"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite"
+    ]
+  }
+}

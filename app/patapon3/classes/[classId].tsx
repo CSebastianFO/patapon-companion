@@ -13,9 +13,11 @@ import { ScreenHeader } from '../../../components/ScreenHeader';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { DataTable, ColumnDef } from '../../../components/DataTable';
 import { ClassBadgeList } from '../../../components/ClassBadgeList';
+import { HeroChip } from '../../../components/HeroChip';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { theme } from '../../../constants/theme';
 import { getAssetSource } from '../../../constants/assets';
+import { PATAPON3_CLASSES } from '../../../constants/navigationIndex';
 import { getHeroDetailById } from '../../../database/repositories/heroRepository';
 import { HeroClassDetail, HeroSummary } from '../../../models/HeroClass';
 import { SetSkill, ClassSkill } from '../../../models/Skill';
@@ -66,6 +68,27 @@ export default function ClassDetailScreen() {
       : heroDetail?.branch === 'lanza'
       ? t.branches.spear
       : t.branches.bow;
+
+  const unlockReqText = heroDetail
+    ? language === 'es'
+      ? heroDetail.unlockReqEs
+      : heroDetail.unlockReqEn
+    : '';
+
+  const prerequisiteClasses = heroDetail
+    ? PATAPON3_CLASSES.filter((cls) => {
+        if (cls.id === heroDetail.id) return false;
+        const candidates = [cls.name, cls.nameEs, cls.nameEn].filter(
+          (n): n is string => Boolean(n),
+        );
+        const searchText = `${heroDetail.unlockReqEs} ${heroDetail.unlockReqEn}`.toLowerCase();
+        return candidates.some((name) => searchText.includes(name.toLowerCase()));
+      })
+    : [];
+
+  const branchClasses = heroDetail
+    ? PATAPON3_CLASSES.filter((cls) => cls.branch === heroDetail.branch)
+    : [];
 
   // Resumen de Ranuras de Habilidad (nivel 1 y desbloqueos posteriores > 1)
   const skillUnlocks = heroDetail?.skillUsageUnlocks ?? [];
@@ -229,6 +252,68 @@ export default function ClassDetailScreen() {
           contentContainerStyle={styles.contentContainer}
           showsVerticalScrollIndicator={false}
         >
+          {/* Sección Desbloqueo y Rama de Evolución */}
+          {heroDetail ? (
+            <View style={[styles.section, styles.firstSection]}>
+              <View style={styles.sectionHeaderRow}>
+                <View style={[styles.sectionDot, { backgroundColor: branchColor }]} />
+                <Text style={[styles.sectionTitle, { color: branchColor }]}>
+                  {language === 'es' ? 'Desbloqueo y Rama' : 'Unlock & Branch'}
+                </Text>
+              </View>
+              <View style={styles.slotsCard}>
+                {unlockReqText ? (
+                  <View style={styles.unlockBlock}>
+                    <Text style={styles.sharedBannerLabel}>
+                      {language === 'es' ? 'Requisito de desbloqueo' : 'Unlock requirement'}
+                    </Text>
+                    <Text style={styles.descText}>{unlockReqText}</Text>
+                    {prerequisiteClasses.length > 0 && (
+                      <View style={styles.chipsWrap}>
+                        {prerequisiteClasses.map((cls) => (
+                          <HeroChip
+                            key={cls.id}
+                            classId={cls.id}
+                            label={language === 'es' ? (cls.nameEs ?? cls.name) : (cls.nameEn ?? cls.name)}
+                            icon={cls.assetKey}
+                            branch={cls.branch}
+                            variant="unlock"
+                            size="sm"
+                          />
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                ) : null}
+
+                {branchClasses.length > 0 && (
+                  <>
+                    {unlockReqText ? <View style={styles.slotsDivider} /> : null}
+                    <View style={styles.unlockBlock}>
+                      <Text style={styles.sharedBannerLabel}>
+                        {language === 'es' ? 'Clases de la misma rama' : 'Same branch classes'}
+                      </Text>
+                      <View style={styles.chipsWrap}>
+                        {branchClasses.map((cls) => (
+                          <HeroChip
+                            key={cls.id}
+                            classId={cls.id}
+                            label={language === 'es' ? (cls.nameEs ?? cls.name) : (cls.nameEn ?? cls.name)}
+                            icon={cls.assetKey}
+                            branch={cls.branch}
+                            variant="default"
+                            size="sm"
+                            disabled={cls.id === heroDetail.id}
+                          />
+                        ))}
+                      </View>
+                    </View>
+                  </>
+                )}
+              </View>
+            </View>
+          ) : null}
+
           {/* Sección Desbloqueos de Ranuras de Habilidades */}
           {heroDetail?.skillUsageUnlocks && heroDetail.skillUsageUnlocks.length > 0 ? (
             <View
@@ -329,7 +414,12 @@ export default function ClassDetailScreen() {
                   <Text style={styles.sharedBannerLabel}>
                     {language === 'es' ? 'Heredado por:' : 'Inherited by:'}
                   </Text>
-                  <ClassBadgeList heroes={sharedClassHeroes} size="sm" />
+                  <ClassBadgeList
+                    heroes={sharedClassHeroes}
+                    size="sm"
+                    variant="inherit"
+                    currentClassId={heroDetail.id}
+                  />
                 </View>
               )}
               <DataTable
@@ -376,6 +466,18 @@ const styles = StyleSheet.create({
   },
   section: {
     marginTop: theme.spacing.xl,
+  },
+  firstSection: {
+    marginTop: theme.spacing.sm,
+  },
+  unlockBlock: {
+    gap: 6,
+  },
+  chipsWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 2,
   },
   sectionHeaderRow: {
     flexDirection: 'row',

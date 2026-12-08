@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../../components/ScreenHeader';
@@ -20,7 +20,6 @@ export default function AdditionalMenuScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScreenHeader
         title={t.additional.title}
-        subtitle={t.additional.subtitle}
         rightElement={<LanguageToggle />}
       />
 
@@ -29,26 +28,27 @@ export default function AdditionalMenuScreen() {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity
-          style={styles.card}
+        <Pressable
+          style={({ pressed }) => [
+            styles.card,
+            pressed && styles.cardPressed,
+          ]}
           onPress={() => router.push(tipsItem.route as any)}
-          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={tipsLabel}
         >
           <RoundIconButton
             assetKey={tipsItem.assetKey}
             label={tipsLabel}
             size={72}
             accentColor={theme.colors.accentYellow}
+            hideBorder
             onPress={() => router.push(tipsItem.route as any)}
           />
           <View style={styles.cardInfo}>
             <Text style={styles.cardTitle}>{tipsLabel}</Text>
-            <Text style={styles.cardDesc}>{t.additional.tipsDesc}</Text>
-            <Text style={[styles.arrowHint, { color: theme.colors.accentYellow }]}>
-              EXPLORAR TIPS ›
-            </Text>
           </View>
-        </TouchableOpacity>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -63,41 +63,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
+    paddingBottom: theme.spacing.xl,
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
+    borderRadius: theme.radius.lg,
     borderWidth: 1.5,
     borderColor: theme.colors.accentYellow,
-    padding: theme.spacing.md,
+    padding: theme.spacing.lg,
+    minHeight: 88,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 5,
     elevation: 3,
   },
+  cardPressed: {
+    backgroundColor: theme.colors.surfaceElevated,
+    opacity: 0.85,
+  },
   cardInfo: {
     flex: 1,
-    marginLeft: theme.spacing.sm,
+    marginLeft: theme.spacing.md,
   },
   cardTitle: {
+    fontFamily: theme.fonts.displaySemiBold,
     fontSize: 18,
-    fontWeight: '800',
-    color: theme.colors.text,
-    marginBottom: 4,
-  },
-  cardDesc: {
-    fontSize: 12,
-    color: theme.colors.textMuted,
-    lineHeight: 16,
-  },
-  arrowHint: {
-    fontSize: 11,
-    fontWeight: '800',
-    marginTop: 8,
-    letterSpacing: 0.5,
+    lineHeight: 24,
+    color: theme.colors.textPrimary,
   },
 });

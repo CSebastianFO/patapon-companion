@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useLanguage } from '../contexts/LanguageContext';
 import { theme } from '../constants/theme';
@@ -38,15 +38,19 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
     <View style={styles.container}>
       <View style={styles.topRow}>
         {showBack ? (
-          <TouchableOpacity
-            style={styles.backButton}
+          <Pressable
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && styles.backButtonPressed,
+            ]}
             onPress={handleBack}
-            activeOpacity={0.7}
+            hitSlop={8}
+            accessibilityRole="button"
             accessibilityLabel={t.common.back}
           >
             <Text style={[styles.backArrow, accentColor ? { color: accentColor } : null]}>‹</Text>
             <Text style={styles.backText}>{t.common.back}</Text>
-          </TouchableOpacity>
+          </Pressable>
         ) : (
           <View style={styles.placeholder} />
         )}
@@ -72,7 +76,7 @@ export const ScreenHeader: React.FC<ScreenHeaderProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.md,
     backgroundColor: theme.colors.background,
@@ -83,30 +87,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 36,
+    minHeight: 44,
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 44,
+    minHeight: 44,
     paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: theme.borderRadius.sm,
+    paddingHorizontal: 12,
+    borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
+  },
+  backButtonPressed: {
+    backgroundColor: theme.colors.surfaceElevated,
+    opacity: 0.82,
   },
   backArrow: {
     fontSize: 22,
     lineHeight: 22,
     color: theme.colors.accentOrange,
-    fontWeight: 'bold',
+    fontFamily: theme.fonts.bodySemiBold,
     marginRight: 4,
     marginTop: -2,
   },
   backText: {
-    fontSize: 13,
-    color: theme.colors.text,
-    fontWeight: '600',
+    fontSize: 13.5,
+    fontFamily: theme.fonts.bodySemiBold,
+    color: theme.colors.textPrimary,
   },
   placeholder: {
     width: 60,
@@ -119,15 +130,17 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.sm,
   },
   title: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: 22,
-    fontWeight: '800',
-    color: theme.colors.text,
-    letterSpacing: 0.3,
+    lineHeight: 28,
+    color: theme.colors.textPrimary,
+    letterSpacing: 0.2,
   },
   subtitle: {
-    fontSize: 13,
-    color: theme.colors.textMuted,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13.5,
+    color: theme.colors.textSecondary,
     marginTop: 2,
-    lineHeight: 18,
+    lineHeight: 19,
   },
 });

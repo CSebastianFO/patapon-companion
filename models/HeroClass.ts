@@ -6,6 +6,8 @@ export type HeroBranch = 'escudo' | 'lanza' | 'arco';
 export interface HeroSummary {
   id: string;
   name: string;
+  nameEs?: string;
+  nameEn?: string;
   iconKey: AssetKey;
   branch?: HeroBranch;
 }
@@ -13,6 +15,8 @@ export interface HeroSummary {
 export interface HeroClass {
   id: string;
   name: string;
+  nameEs?: string;
+  nameEn?: string;
   branch: HeroBranch;
   obtainOrder: number;
   unlockReqEs: string;

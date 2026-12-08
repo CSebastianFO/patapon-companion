@@ -11,15 +11,14 @@ import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../../components/ScreenHeader';
 import { LanguageToggle } from '../../../components/LanguageToggle';
-import { CollapsibleIndex, IndexItem } from '../../../components/CollapsibleIndex';
 import { DataTable, ColumnDef } from '../../../components/DataTable';
 import { ClassBadgeList } from '../../../components/ClassBadgeList';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { theme } from '../../../constants/theme';
 import { getAssetSource } from '../../../constants/assets';
 import { getHeroDetailById } from '../../../database/repositories/heroRepository';
-import { HeroClassDetail } from '../../../models/HeroClass';
-import { SkillUsageUnlock, SetSkill, ClassSkill } from '../../../models/Skill';
+import { HeroClassDetail, HeroSummary } from '../../../models/HeroClass';
+import { SetSkill, ClassSkill } from '../../../models/Skill';
 
 export default function ClassDetailScreen() {
   const { classId } = useLocalSearchParams<{ classId: string }>();
@@ -68,61 +67,25 @@ export default function ClassDetailScreen() {
       ? t.branches.spear
       : t.branches.bow;
 
-  // Índices desplegables
-  const indexItems: IndexItem[] = [];
-  if (heroDetail?.skillUsageUnlocks && heroDetail.skillUsageUnlocks.length > 0) {
-    indexItems.push({
-      id: 'sec-unlocks',
-      title: language === 'es' ? 'Desbloqueo de Skills' : 'Skill Slot Unlocks',
-      badge: `${heroDetail.skillUsageUnlocks.length}`,
-      accentColor: branchColor,
-    });
-  }
-  if (heroDetail?.setSkills && heroDetail.setSkills.length > 0) {
-    indexItems.push({
-      id: 'sec-set-skills',
-      title: language === 'es' ? 'Set Skills' : 'Set Skills',
-      badge: `${heroDetail.setSkills.length}`,
-      accentColor: branchColor,
-    });
-  }
-  if (heroDetail?.classSkills && heroDetail.classSkills.length > 0) {
-    indexItems.push({
-      id: 'sec-class-skills',
-      title: language === 'es' ? 'Class Skills' : 'Class Skills',
-      badge: `${heroDetail.classSkills.length}`,
-      accentColor: branchColor,
-    });
-  }
+  // Resumen de Ranuras de Habilidad (nivel 1 y desbloqueos posteriores > 1)
+  const skillUnlocks = heroDetail?.skillUsageUnlocks ?? [];
+  const initialSlotsCount = skillUnlocks.filter((u) => u.unlockLevel === 1).length;
+  const additionalUnlockGroups = Array.from(
+    skillUnlocks
+      .filter((u) => u.unlockLevel > 1)
+      .reduce((acc, u) => {
+        acc.set(u.unlockLevel, (acc.get(u.unlockLevel) ?? 0) + 1);
+        return acc;
+      }, new Map<number, number>())
+      .entries(),
+  ).sort(([a], [b]) => a - b);
 
-  // Columnas para Desbloqueo de Skills (Skill Usage)
-  const unlockColumns: ColumnDef<SkillUsageUnlock>[] = [
-    {
-      key: 'slotNumber',
-      title: language === 'es' ? 'Ranura' : 'Slot',
-      width: 100,
-      align: 'center',
-      render: (item) => (
-        <Text style={[styles.badgeCellText, { color: branchColor }]}>Slot #{item.slotNumber}</Text>
-      ),
-    },
-    {
-      key: 'unlockLevel',
-      title: language === 'es' ? 'Nivel Desbloqueo' : 'Unlock Level',
-      width: 160,
-      align: 'center',
-      render: (item) => (
-        <Text style={styles.levelCellText}>Nv. {item.unlockLevel}</Text>
-      ),
-    },
-  ];
-
-  // Columnas para Set Skills (3 columnas exactas con cabeceras fijas en inglés)
+  // Columnas para Set Skills (Skill, Nivel, Descripción)
   const setSkillColumns: ColumnDef<SetSkill>[] = [
     {
       key: 'name',
-      title: 'Skill',
-      width: 170,
+      title: language === 'es' ? 'Habilidad' : 'Skill',
+      width: 160,
       render: (item) => (
         <Text style={styles.skillNameText}>
           {language === 'es' ? item.nameEs : item.nameEn}
@@ -130,19 +93,9 @@ export default function ClassDetailScreen() {
       ),
     },
     {
-      key: 'desc',
-      title: 'Description',
-      width: 320,
-      render: (item) => (
-        <Text style={styles.descText}>
-          {language === 'es' ? item.descEs : item.descEn}
-        </Text>
-      ),
-    },
-    {
       key: 'unlockReq',
-      title: 'Unlock Requirement',
-      width: 150,
+      title: language === 'es' ? 'Nivel' : 'Lv.',
+      width: 120,
       align: 'center',
       render: (item) => (
         <View style={[styles.levelBadgeContainer, { borderColor: branchColor }]}>
@@ -152,9 +105,29 @@ export default function ClassDetailScreen() {
         </View>
       ),
     },
+    {
+      key: 'desc',
+      title: language === 'es' ? 'Descripción' : 'Description',
+      width: 340,
+      render: (item) => (
+        <Text style={styles.descText}>
+          {language === 'es' ? item.descEs : item.descEn}
+        </Text>
+      ),
+    },
   ];
 
   // Columnas para Class Skills (5 columnas exactas con cabeceras fijas en inglés)
+  const sharedClassHeroesMap = new Map<string, HeroSummary>();
+  (heroDetail?.classSkills ?? []).forEach((skill) => {
+    skill.sharedWith.forEach((hero) => {
+      if (!sharedClassHeroesMap.has(hero.id)) {
+        sharedClassHeroesMap.set(hero.id, hero);
+      }
+    });
+  });
+  const sharedClassHeroes = Array.from(sharedClassHeroesMap.values());
+
   const classSkillColumns: ColumnDef<ClassSkill>[] = [
     {
       key: 'skill',
@@ -177,6 +150,13 @@ export default function ClassDetailScreen() {
             <Text style={styles.skillIconNameText}>
               {language === 'es' ? item.nameEs : item.nameEn}
             </Text>
+            {sharedClassHeroes.length > 0 && item.sharedWith.length === 0 && (
+              <View style={styles.notInheritedTag}>
+                <Text style={styles.notInheritedTagText}>
+                  {language === 'es' ? 'No heredable' : 'Not inherited'}
+                </Text>
+              </View>
+            )}
           </View>
         );
       },
@@ -206,48 +186,33 @@ export default function ClassDetailScreen() {
       title: 'Training',
       width: 280,
       render: (item) => {
-        const withoutStr = String(item.xpWithoutMonkey);
-        const withStr = String(item.xpWithMonkey);
-        const displayWithout =
-          withoutStr.includes('EXP') ||
-          withoutStr.includes('Puntos') ||
-          withoutStr.includes('Maestría') ||
-          withoutStr.includes('Mastery')
-            ? withoutStr
-            : `${withoutStr} EXP`;
-        const displayWith =
-          withStr.includes('EXP') ||
-          withStr.includes('Puntos') ||
-          withStr.includes('Maestría') ||
-          withStr.includes('Mastery')
-            ? withStr
-            : `${withStr} EXP`;
+        const rawTraining = language === 'es' ? item.trainingEs : item.trainingEn;
+        const cleanTraining = rawTraining
+          .replace(/,?\s*(?:otorga|yields)?\s*[\d.,]+\s*EXP[^)]*/gi, '')
+          .replace(/\(\s*\)/g, '')
+          .replace(/\s+\./g, '.')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
 
         return (
           <View style={styles.trainingContainer}>
-            <Text style={styles.trainingConditionText}>
-              {language === 'es' ? item.trainingEs : item.trainingEn}
-            </Text>
-            <View style={styles.xpBox}>
-              <Text style={styles.xpText}>{displayWithout}</Text>
-              <Text style={styles.xpMonkeyText}>🐒 {displayWith}</Text>
-            </View>
+            <Text style={styles.trainingConditionText}>{cleanTraining}</Text>
           </View>
         );
       },
-    },
-    {
-      key: 'sharedWith',
-      title: 'Shared With',
-      width: 180,
-      render: (item) => <ClassBadgeList heroes={item.sharedWith} size="sm" />,
     },
   ];
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScreenHeader
-        title={heroDetail?.name ?? (classId as string)}
+        title={
+          heroDetail
+            ? language === 'es'
+              ? heroDetail.nameEs ?? heroDetail.name
+              : heroDetail.nameEn ?? heroDetail.name
+            : (classId as string)
+        }
         subtitle={branchLabel}
         rightElement={<LanguageToggle />}
         accentColor={branchColor}
@@ -264,15 +229,7 @@ export default function ClassDetailScreen() {
           contentContainerStyle={styles.contentContainer}
           showsVerticalScrollIndicator={false}
         >
-          {/* 1. Índice Desplegable si hay secciones disponibles */}
-          {indexItems.length > 0 && (
-            <CollapsibleIndex
-              items={indexItems}
-              onSelectSection={scrollToSection}
-            />
-          )}
-
-          {/* 3. Sección Desbloqueos de Ranuras de Habilidades */}
+          {/* Sección Desbloqueos de Ranuras de Habilidades */}
           {heroDetail?.skillUsageUnlocks && heroDetail.skillUsageUnlocks.length > 0 ? (
             <View
               style={styles.section}
@@ -283,20 +240,50 @@ export default function ClassDetailScreen() {
               <View style={styles.sectionHeaderRow}>
                 <View style={[styles.sectionDot, { backgroundColor: branchColor }]} />
                 <Text style={[styles.sectionTitle, { color: branchColor }]}>
-                  {language === 'es' ? 'Desbloqueo de Ranuras de Habilidad' : 'Skill Slot Unlocks'}
+                  {language === 'es' ? 'Ranuras de Habilidad' : 'Skill Slot Unlocks'}
                 </Text>
-                <View style={[styles.countBadgePill, { borderColor: branchColor }]}>
-                  <Text style={[styles.countBadgePillText, { color: branchColor }]}>
-                    {heroDetail.skillUsageUnlocks.length}
+              </View>
+              <View style={styles.slotsCard}>
+                <View style={styles.slotsRow}>
+                  <Text style={styles.slotsLabel}>
+                    {language === 'es' ? 'Ranuras a Nivel 1:' : 'Slots at Lv. 1:'}
+                  </Text>
+                  <Text style={[styles.slotsValueText, { color: branchColor }]}>
+                    {initialSlotsCount}{' '}
+                    {language === 'es'
+                      ? initialSlotsCount === 1
+                        ? 'ranura'
+                        : 'ranuras'
+                      : initialSlotsCount === 1
+                        ? 'slot'
+                        : 'slots'}
                   </Text>
                 </View>
+
+                {additionalUnlockGroups.length > 0 && (
+                  <>
+                    <View style={styles.slotsDivider} />
+                    <View style={styles.slotsRow}>
+                      <Text style={styles.slotsLabel}>
+                        {language === 'es' ? 'Nuevas ranuras:' : 'Additional slots:'}
+                      </Text>
+                      <View style={styles.slotsChipsRow}>
+                        {additionalUnlockGroups.map(([level, count]) => (
+                          <View
+                            key={level}
+                            style={[styles.slotLevelChip, { borderColor: branchColor }]}
+                          >
+                            <Text style={[styles.slotLevelChipText, { color: branchColor }]}>
+                              {language === 'es' ? 'Nv.' : 'Lv.'} {level}
+                              {count > 1 ? ` (×${count})` : ''}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                  </>
+                )}
               </View>
-              <DataTable
-                columns={unlockColumns}
-                data={heroDetail.skillUsageUnlocks}
-                keyExtractor={(item) => item.id}
-                accentHeaderColor={branchColor}
-              />
             </View>
           ) : null}
 
@@ -311,13 +298,8 @@ export default function ClassDetailScreen() {
               <View style={styles.sectionHeaderRow}>
                 <View style={[styles.sectionDot, { backgroundColor: branchColor }]} />
                 <Text style={[styles.sectionTitle, { color: branchColor }]}>
-                  {language === 'es' ? 'Habilidades de Conjunto (Set Skills)' : 'Set Skills'}
+                  {language === 'es' ? 'Grupo de Habilidades' : 'Set Skills'}
                 </Text>
-                <View style={[styles.countBadgePill, { borderColor: branchColor }]}>
-                  <Text style={[styles.countBadgePillText, { color: branchColor }]}>
-                    {heroDetail.setSkills.length}
-                  </Text>
-                </View>
               </View>
               <DataTable
                 columns={setSkillColumns}
@@ -339,14 +321,17 @@ export default function ClassDetailScreen() {
               <View style={styles.sectionHeaderRow}>
                 <View style={[styles.sectionDot, { backgroundColor: branchColor }]} />
                 <Text style={[styles.sectionTitle, { color: branchColor }]}>
-                  {language === 'es' ? 'Habilidades de Clase (Class Skills)' : 'Class Skills'}
+                  {language === 'es' ? 'Habilidades de clase' : 'Class Skills'}
                 </Text>
-                <View style={[styles.countBadgePill, { borderColor: branchColor }]}>
-                  <Text style={[styles.countBadgePillText, { color: branchColor }]}>
-                    {heroDetail.classSkills.length}
-                  </Text>
-                </View>
               </View>
+              {sharedClassHeroes.length > 0 && (
+                <View style={styles.sharedBannerCard}>
+                  <Text style={styles.sharedBannerLabel}>
+                    {language === 'es' ? 'Heredado por:' : 'Inherited by:'}
+                  </Text>
+                  <ClassBadgeList heroes={sharedClassHeroes} size="sm" />
+                </View>
+              )}
               <DataTable
                 columns={classSkillColumns}
                 data={heroDetail.classSkills}
@@ -380,7 +365,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.xl,
   },
   loadingBox: {
@@ -389,12 +375,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   section: {
-    marginTop: 14,
+    marginTop: theme.spacing.xl,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   sectionDot: {
     width: 8,
@@ -403,42 +389,70 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    fontFamily: theme.fonts.displaySemiBold,
+    fontSize: 16,
+    lineHeight: 22,
+    letterSpacing: 0.2,
   },
-  countBadgePill: {
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-    borderRadius: theme.borderRadius.full,
-    borderWidth: 1.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.10)',
-    marginLeft: 8,
+  slotsCard: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+    gap: 10,
   },
-  countBadgePillText: {
-    fontSize: 11,
-    fontWeight: '800',
+  slotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  badgeCellText: {
+  slotsLabel: {
+    fontFamily: theme.fonts.bodyMedium,
     fontSize: 12,
-    fontWeight: '700',
+    color: theme.colors.textSecondary,
   },
-  levelCellText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: theme.colors.text,
+  slotsValueText: {
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 14,
+    fontVariant: ['tabular-nums'],
   },
-  levelBadgeContainer: {
+  slotsDivider: {
+    height: 1,
+    backgroundColor: theme.colors.border,
+  },
+  slotsChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+  },
+  slotLevelChip: {
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: theme.borderRadius.sm,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
   },
+  slotLevelChipText: {
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 11.5,
+    fontVariant: ['tabular-nums'],
+  },
+  levelBadgeContainer: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: theme.radius.sm,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+  },
   levelBadgeText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 11.5,
     textAlign: 'center',
+    fontVariant: ['tabular-nums'],
   },
   skillCellContainer: {
     alignItems: 'center',
@@ -470,43 +484,34 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   skillIconNameText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: theme.colors.textPrimary,
     textAlign: 'center',
   },
   skillNameText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: theme.colors.textPrimary,
   },
   descText: {
-    fontSize: 11,
-    color: theme.colors.text,
-    lineHeight: 15,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13,
+    color: theme.colors.textPrimary,
+    lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
   trainingContainer: {
     gap: 4,
   },
   trainingConditionText: {
-    fontSize: 11,
-    color: theme.colors.text,
-    lineHeight: 15,
-  },
-  xpBox: {
-    alignItems: 'flex-start',
-    marginTop: 2,
-  },
-  xpText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: theme.colors.text,
-  },
-  xpMonkeyText: {
-    fontSize: 10,
-    color: theme.colors.accentYellow,
-    fontWeight: '600',
-    marginTop: 2,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13,
+    color: theme.colors.textPrimary,
+    lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
   phaseNoticeBox: {
     marginTop: 16,
@@ -535,5 +540,36 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: theme.colors.text,
     lineHeight: 19,
+  },
+  sharedBannerCard: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.borderRadius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    marginBottom: 10,
+    gap: 6,
+  },
+  sharedBannerLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: theme.colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  notInheritedTag: {
+    marginTop: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: theme.borderRadius.sm,
+    backgroundColor: theme.colors.surfaceLight,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  notInheritedTagText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: theme.colors.textMuted,
   },
 });

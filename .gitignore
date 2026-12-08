@@ -12,3 +12,11 @@ web-build/
 
 # macOS
 .DS_Store
+
+# Native & Docker build artifacts
+/android
+/ios
+/output
+.env
+*.keystore
+.idea/

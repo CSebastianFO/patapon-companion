@@ -3,23 +3,19 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
-  Image,
+  Pressable,
   StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLanguage } from '../contexts/LanguageContext';
 import { LanguageToggle } from '../components/LanguageToggle';
-import { GlobalSearchBar } from '../components/GlobalSearchBar';
 import { AssetImage } from '../components/AssetImage';
 import { theme } from '../constants/theme';
 import { AssetKey, getAssetSource, getExpectedFileName } from '../constants/assets';
 
 interface GameCardProps {
   title: string;
-  badge: string;
-  description: string;
   assetKey: AssetKey;
   accentColor: string;
   titleColor?: string;
@@ -29,8 +25,6 @@ interface GameCardProps {
 
 const GameCard: React.FC<GameCardProps> = ({
   title,
-  badge,
-  description,
   assetKey,
   accentColor,
   titleColor,
@@ -43,26 +37,17 @@ const GameCard: React.FC<GameCardProps> = ({
   const resolvedTitleColor = titleColor || accentColor;
 
   return (
-    <TouchableOpacity
-      style={[
+    <Pressable
+      style={({ pressed }) => [
         styles.gameCard,
         { borderColor: accentColor },
         !isAvailable && styles.gameCardDisabled,
+        pressed && styles.gameCardPressed,
       ]}
       onPress={onPress}
-      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={title}
     >
-      <View style={styles.cardHeader}>
-        <View style={[styles.badge, { backgroundColor: accentColor }]}>
-          <Text style={styles.badgeText}>{badge}</Text>
-        </View>
-        {!isAvailable && (
-          <View style={styles.comingSoonBadge}>
-            <Text style={styles.comingSoonText}>{t.common.comingSoon}</Text>
-          </View>
-        )}
-      </View>
-
       <View style={[styles.cardLogoContainer, imageSource ? styles.cardLogoWithImage : null]}>
         {imageSource ? (
           <AssetImage
@@ -87,20 +72,17 @@ const GameCard: React.FC<GameCardProps> = ({
         )}
       </View>
 
-      <Text style={styles.cardDescription}>{description}</Text>
-
       <View style={styles.cardFooter}>
         <Text style={[styles.cardActionText, { color: accentColor }]}>
           {isAvailable ? 'ENTRAR ›' : `${t.common.comingSoon.toUpperCase()} ›`}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { t } = useLanguage();
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -112,22 +94,14 @@ export default function HomeScreen() {
         <LanguageToggle />
       </View>
 
-      <View style={styles.searchSection}>
-        <GlobalSearchBar />
-      </View>
-
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.sectionHeader}>{t.home.selectGame}</Text>
-
         {/* Patapon 1 Card */}
         <GameCard
           title="Patapon"
-          badge="P1"
-          description={t.home.patapon1Desc}
           assetKey="logo-patapon-1"
           accentColor="#FFFFFF"
           titleColor="#FFFFFF"
@@ -143,8 +117,6 @@ export default function HomeScreen() {
         {/* Patapon 2 Card */}
         <GameCard
           title="Patapon 2"
-          badge="P2"
-          description={t.home.patapon2Desc}
           assetKey="logo-patapon-2"
           accentColor="#8946C5"
           titleColor="#8946C5"
@@ -160,8 +132,6 @@ export default function HomeScreen() {
         {/* Patapon 3 Card (Disponible) */}
         <GameCard
           title="Patapon 3"
-          badge="P3"
-          description={t.home.patapon3Desc}
           assetKey="logo-patapon-3"
           accentColor="#3B82F6"
           titleColor="#3B82F6"
@@ -182,50 +152,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
   },
   appTitle: {
+    fontFamily: theme.fonts.displayBold,
     fontSize: 22,
-    fontWeight: '900',
-    color: theme.colors.text,
-    letterSpacing: 2,
+    lineHeight: 28,
+    color: theme.colors.textPrimary,
+    letterSpacing: 1.5,
   },
   appSubtitle: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 11.5,
+    lineHeight: 16,
     color: theme.colors.accentOrange,
-    letterSpacing: 3,
+    letterSpacing: 2.5,
     marginTop: -2,
-  },
-  searchSection: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    zIndex: 100,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.md,
-    paddingBottom: 48,
-  },
-  sectionHeader: {
-    fontSize: 13,
-    color: theme.colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom: theme.spacing.md,
-    fontWeight: '600',
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
+    paddingBottom: theme.spacing.xl,
+    gap: theme.spacing.md,
   },
   gameCard: {
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
+    borderRadius: theme.radius.lg,
     borderWidth: 1.5,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+    padding: theme.spacing.lg,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
@@ -235,35 +194,9 @@ const styles = StyleSheet.create({
   gameCardDisabled: {
     opacity: 0.82,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: theme.borderRadius.sm,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#121216',
-  },
-  comingSoonBadge: {
-    backgroundColor: theme.colors.surfaceLight,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: theme.borderRadius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  comingSoonText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: theme.colors.accentOrange,
-    textTransform: 'uppercase',
+  gameCardPressed: {
+    backgroundColor: theme.colors.surfaceElevated,
+    opacity: 0.85,
   },
   cardLogoContainer: {
     height: 72,
@@ -313,19 +246,13 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontFamily: 'monospace',
   },
-  cardDescription: {
-    fontSize: 12,
-    color: theme.colors.textMuted,
-    lineHeight: 17,
-    marginTop: 6,
-  },
   cardFooter: {
     marginTop: 12,
     alignItems: 'flex-end',
   },
   cardActionText: {
+    fontFamily: theme.fonts.bodySemiBold,
     fontSize: 12,
-    fontWeight: '800',
     letterSpacing: 1,
   },
 });

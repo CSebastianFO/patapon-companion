@@ -2,9 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../../components/ScreenHeader';
-import { RoundIconButton } from '../../../components/RoundIconButton';
 import { LanguageToggle } from '../../../components/LanguageToggle';
-import { CollapsibleIndex, IndexItem } from '../../../components/CollapsibleIndex';
 import { DataTable, ColumnDef } from '../../../components/DataTable';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { theme } from '../../../constants/theme';
@@ -69,13 +67,6 @@ export default function EnchantmentsScreen() {
     },
   ].filter((g) => g.items.length > 0);
 
-  const indexItems: IndexItem[] = groups.map((g) => ({
-    id: g.key,
-    title: language === 'es' ? g.titleEs : g.titleEn,
-    badge: `${g.items.length}`,
-    accentColor: '#8946C5',
-  }));
-
   // Columnas para DataTable de Encantamientos (3 columnas según Wiki)
   const getColumns = (): ColumnDef<Enchantment>[] => [
     {
@@ -121,7 +112,6 @@ export default function EnchantmentsScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScreenHeader
         title={title}
-        subtitle={t.equipment.subtitle}
         rightElement={<LanguageToggle />}
         accentColor="#8946C5"
       />
@@ -137,33 +127,6 @@ export default function EnchantmentsScreen() {
           contentContainerStyle={styles.contentContainer}
           showsVerticalScrollIndicator={false}
         >
-          {/* Tarjeta heroica de Encantamientos */}
-          <View style={styles.heroCard}>
-            <RoundIconButton
-              assetKey={ENCHANTMENTS_ITEM.assetKey}
-              label={title}
-              size={80}
-              accentColor="#8946C5"
-              onPress={() => {}}
-              showFileNameHint={false}
-            />
-            <Text style={styles.cardInfoDesc}>
-              {language === 'es'
-                ? 'Los encantamientos modifican las armas y armaduras comunes agregando abreviaturas entre corchetes con poderosos efectos elementales, estados alterados o resistencias.'
-                : 'Enchantments modify common weapons and armor by appending bracketed abbreviations that grant powerful elemental effects, status ailments, or defensive boosts.'}
-            </Text>
-          </View>
-
-          {/* Índice desplegable con las 2 secciones */}
-          {indexItems.length > 0 && (
-            <CollapsibleIndex
-              items={indexItems}
-              onSelectSection={scrollToSection}
-              titleEs="Categorías de Encantamiento"
-              titleEn="Enchantment Categories"
-            />
-          )}
-
           {/* Secciones: Ofensivo y Defensivo */}
           {groups.map((group) => {
             const groupTitle = language === 'es' ? group.titleEs : group.titleEn;
@@ -180,9 +143,6 @@ export default function EnchantmentsScreen() {
                   <Text style={[styles.sectionTitle, { color: group.color }]}>
                     {groupTitle}
                   </Text>
-                  <View style={styles.countBadgePill}>
-                    <Text style={styles.countBadgeText}>{group.items.length}</Text>
-                  </View>
                 </View>
 
                 <DataTable
@@ -209,7 +169,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.xl,
   },
   loadingBox: {
@@ -217,36 +178,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  heroCard: {
-    width: '100%',
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1.5,
-    borderColor: '#8946C5',
-    padding: theme.spacing.md,
-    alignItems: 'center',
-    marginBottom: theme.spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 3,
-  },
-  cardInfoDesc: {
-    fontSize: 12,
-    color: theme.colors.textMuted,
-    textAlign: 'center',
-    marginTop: theme.spacing.sm,
-    lineHeight: 18,
-    paddingHorizontal: theme.spacing.sm,
-  },
   tableSection: {
-    marginTop: theme.spacing.md,
+    marginTop: theme.spacing.xl,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: theme.spacing.xs,
+    marginBottom: theme.spacing.sm,
   },
   dotIndicator: {
     width: 8,
@@ -255,9 +193,10 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    fontFamily: theme.fonts.displaySemiBold,
+    fontSize: 16,
+    lineHeight: 22,
+    letterSpacing: 0.2,
   },
   countBadgePill: {
     paddingHorizontal: 7,
@@ -280,31 +219,37 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   enchantNameText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 14,
+    lineHeight: 19,
+    color: theme.colors.textPrimary,
   },
   abbrBadge: {
     paddingHorizontal: 6,
-    paddingVertical: 1.5,
-    borderRadius: theme.borderRadius.sm,
+    paddingVertical: 2,
+    borderRadius: theme.radius.sm,
     backgroundColor: 'rgba(137, 70, 197, 0.16)',
     borderWidth: 1,
     borderColor: '#8946C5',
   },
   abbrBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#8946C5',
+    fontFamily: theme.fonts.bodyMedium,
+    fontSize: 11.5,
+    lineHeight: 15,
+    color: '#C084FC',
   },
   statsText: {
-    fontSize: 11,
-    color: theme.colors.text,
-    lineHeight: 16,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13,
+    color: theme.colors.textPrimary,
+    lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
   notesText: {
-    fontSize: 11,
-    color: theme.colors.textMuted,
-    lineHeight: 16,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13,
+    color: theme.colors.textSecondary,
+    lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
 });

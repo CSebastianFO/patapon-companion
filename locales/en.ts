@@ -67,9 +67,9 @@ export const en: Translations = {
     sectionTaterazay: 'Taterazay-Class Weapons',
     sectionYarida: 'Yarida-Class Weapons',
     sectionYumiyacha: 'Yumiyacha-Class Weapons',
-    sectionDefensive: 'Armor / Defensive Equipment',
+    sectionDefensive: 'Defensive Equipment',
     phase4Notice: 'The complete equipment database for this type including stats, modifiers, and drop sources will be loaded in the next phase.',
-    enchantmentsNotice: 'The official catalog of 12 enchantments (5 offensive and 7 defensive) with stats, abbreviations, and passive effects.',
+    enchantmentsNotice: 'The official catalog of 14 enchantments (7 offensive and 7 defensive) with stats, abbreviations, and passive effects.',
     // Categories (32 official)
     enchantments: 'Enchantments',
     sword: 'Swords',

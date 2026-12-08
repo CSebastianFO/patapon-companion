@@ -11,7 +11,7 @@ import { PATAPON3_CLASSES, ClassNavigationItem } from '../../../constants/naviga
 
 export default function ClassesScreen() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
 
   const shieldClasses = PATAPON3_CLASSES.filter((c) => c.branch === 'escudo');
   const spearClasses = PATAPON3_CLASSES.filter((c) => c.branch === 'lanza');
@@ -26,18 +26,21 @@ export default function ClassesScreen() {
   const renderClassGrid = (classes: ClassNavigationItem[], branchColor: string) => {
     return (
       <View style={styles.grid}>
-        {classes.map((cls) => (
-          <RoundIconButton
-            key={cls.id}
-            assetKey={cls.assetKey}
-            label={cls.name}
-            subLabel={`#${cls.order}`}
-            size={70}
-            accentColor={branchColor}
-            labelColor={branchColor}
-            onPress={() => router.push(`/patapon3/classes/${cls.id}`)}
-          />
-        ))}
+        {classes.map((cls) => {
+          const displayName = language === 'es' ? (cls.nameEs ?? cls.name) : (cls.nameEn ?? cls.name);
+          return (
+            <RoundIconButton
+              key={cls.id}
+              assetKey={cls.assetKey}
+              label={displayName}
+              size={72}
+              accentColor={branchColor}
+              labelColor={branchColor}
+              hideBorder
+              onPress={() => router.push(`/patapon3/classes/${cls.id}`)}
+            />
+          );
+        })}
       </View>
     );
   };
@@ -46,7 +49,6 @@ export default function ClassesScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScreenHeader
         title={t.classes.title}
-        subtitle={t.classes.subtitle}
         rightElement={<LanguageToggle />}
       />
 
@@ -62,7 +64,6 @@ export default function ClassesScreen() {
             <Text style={[styles.branchTitle, { color: BRANCH_COLORS.escudo }]}>
               {t.branches.shield}
             </Text>
-            <Text style={styles.branchCount}>({shieldClasses.length})</Text>
           </View>
           {renderClassGrid(shieldClasses, BRANCH_COLORS.escudo)}
         </View>
@@ -74,7 +75,6 @@ export default function ClassesScreen() {
             <Text style={[styles.branchTitle, { color: BRANCH_COLORS.lanza }]}>
               {t.branches.spear}
             </Text>
-            <Text style={styles.branchCount}>({spearClasses.length})</Text>
           </View>
           {renderClassGrid(spearClasses, BRANCH_COLORS.lanza)}
         </View>
@@ -86,7 +86,6 @@ export default function ClassesScreen() {
             <Text style={[styles.branchTitle, { color: BRANCH_COLORS.arco }]}>
               {t.branches.bow}
             </Text>
-            <Text style={styles.branchCount}>({bowClasses.length})</Text>
           </View>
           {renderClassGrid(bowClasses, BRANCH_COLORS.arco)}
         </View>
@@ -104,14 +103,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xl,
   },
   branchSection: {
-    marginBottom: theme.spacing.lg,
+    marginBottom: theme.spacing.xl,
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -130,15 +130,10 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   branchTitle: {
+    fontFamily: theme.fonts.displaySemiBold,
     fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  branchCount: {
-    fontSize: 12,
-    color: theme.colors.textMuted,
-    marginLeft: 6,
-    fontWeight: '600',
+    lineHeight: 22,
+    letterSpacing: 0.3,
   },
   grid: {
     flexDirection: 'row',

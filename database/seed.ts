@@ -7,9 +7,19 @@ export async function seedDatabase(db: SQLiteDatabase): Promise<void> {
   // 1. Insertar Clases de Héroes
   for (const hero of ALL_HERO_CLASSES) {
     await db.runAsync(
-      `INSERT OR REPLACE INTO hero_classes (id, name, branch, obtain_order, unlock_req_es, unlock_req_en, icon_key)
-       VALUES (?, ?, ?, ?, ?, ?, ?);`,
-      [hero.id, hero.name, hero.branch, hero.obtainOrder, hero.unlockReqEs, hero.unlockReqEn, hero.iconKey]
+      `INSERT OR REPLACE INTO hero_classes (id, name, name_es, name_en, branch, obtain_order, unlock_req_es, unlock_req_en, icon_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+      [
+        hero.id,
+        hero.name,
+        hero.nameEs ?? hero.name,
+        hero.nameEn ?? hero.name,
+        hero.branch,
+        hero.obtainOrder,
+        hero.unlockReqEs,
+        hero.unlockReqEn,
+        hero.iconKey,
+      ]
     );
   }
 

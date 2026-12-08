@@ -1,4 +1,4 @@
-export const CURRENT_SEED_VERSION = '2.7.1';
+export const CURRENT_SEED_VERSION = '3.1.0';
 
 export const CREATE_TABLES_SQL = `
   CREATE TABLE IF NOT EXISTS db_meta (
@@ -9,6 +9,8 @@ export const CREATE_TABLES_SQL = `
   CREATE TABLE IF NOT EXISTS hero_classes (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
+    name_es TEXT,
+    name_en TEXT,
     branch TEXT NOT NULL,
     obtain_order INTEGER NOT NULL,
     unlock_req_es TEXT NOT NULL,

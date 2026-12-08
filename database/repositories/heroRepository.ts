@@ -6,6 +6,8 @@ import { AssetKey } from '../../constants/assets';
 interface HeroClassRow {
   id: string;
   name: string;
+  name_es?: string;
+  name_en?: string;
   branch: string;
   obtain_order: number;
   unlock_req_es: string;
@@ -54,7 +56,7 @@ interface ClassSkillRow {
 export async function getAllHeroClasses(): Promise<HeroClass[]> {
   const db = await getDatabase();
   const rows = await db.getAllAsync<HeroClassRow>(
-    `SELECT id, name, branch, obtain_order, unlock_req_es, unlock_req_en, icon_key
+    `SELECT id, name, name_es, name_en, branch, obtain_order, unlock_req_es, unlock_req_en, icon_key
      FROM hero_classes
      ORDER BY CASE branch WHEN 'escudo' THEN 1 WHEN 'lanza' THEN 2 WHEN 'arco' THEN 3 END, obtain_order ASC;`
   );
@@ -62,6 +64,8 @@ export async function getAllHeroClasses(): Promise<HeroClass[]> {
   return rows.map((r) => ({
     id: r.id,
     name: r.name,
+    nameEs: r.name_es ?? r.name,
+    nameEn: r.name_en ?? r.name,
     branch: r.branch as HeroBranch,
     obtainOrder: r.obtain_order,
     unlockReqEs: r.unlock_req_es,
@@ -75,7 +79,7 @@ export async function getHeroDetailById(heroId: string): Promise<HeroClassDetail
 
   // 1. Obtener la clase principal
   const heroRow = await db.getFirstAsync<HeroClassRow>(
-    `SELECT id, name, branch, obtain_order, unlock_req_es, unlock_req_en, icon_key
+    `SELECT id, name, name_es, name_en, branch, obtain_order, unlock_req_es, unlock_req_en, icon_key
      FROM hero_classes
      WHERE id = ?;`,
     [heroId]
@@ -87,13 +91,15 @@ export async function getHeroDetailById(heroId: string): Promise<HeroClassDetail
 
   // 2. Obtener mapa de todos los héroes para resolver sharedWith
   const allHeroesRows = await db.getAllAsync<HeroClassRow>(
-    `SELECT id, name, icon_key, branch FROM hero_classes;`
+    `SELECT id, name, name_es, name_en, icon_key, branch FROM hero_classes;`
   );
   const heroMap = new Map<string, HeroSummary>();
   allHeroesRows.forEach((h) => {
     heroMap.set(h.id, {
       id: h.id,
       name: h.name,
+      nameEs: h.name_es ?? h.name,
+      nameEn: h.name_en ?? h.name,
       iconKey: h.icon_key as AssetKey,
       branch: h.branch as HeroBranch,
     });

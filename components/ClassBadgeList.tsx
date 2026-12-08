@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { HeroSummary } from '../models/HeroClass';
 import { getAssetSource } from '../constants/assets';
+import { useLanguage } from '../contexts/LanguageContext';
 import { theme } from '../constants/theme';
 
 interface ClassBadgeListProps {
@@ -13,6 +14,7 @@ export const ClassBadgeList: React.FC<ClassBadgeListProps> = ({
   heroes,
   size = 'md',
 }) => {
+  const { language } = useLanguage();
   if (!heroes || heroes.length === 0) {
     return (
       <Text style={styles.noneText}>-</Text>
@@ -20,22 +22,23 @@ export const ClassBadgeList: React.FC<ClassBadgeListProps> = ({
   }
 
   const isSmall = size === 'sm';
-  const iconSize = isSmall ? 18 : 22;
+  const iconSize = isSmall ? 20 : 24;
 
   return (
     <View style={styles.container}>
       {heroes.map((hero) => {
+        const displayName = language === 'es' ? (hero.nameEs ?? hero.name) : (hero.nameEn ?? hero.name);
         const imageSource = getAssetSource(hero.iconKey);
         const branchColor =
           hero.branch === 'escudo'
-            ? theme.colors.branchShield
+            ? '#FF8000'
             : hero.branch === 'lanza'
-            ? theme.colors.branchSpear
+            ? '#3B82F6'
             : hero.branch === 'arco'
-            ? theme.colors.branchBow
+            ? '#31B404'
             : theme.colors.accentOrange;
 
-        const initials = hero.name.substring(0, 2).toUpperCase();
+        const initials = displayName.substring(0, 2).toUpperCase();
 
         return (
           <View
@@ -52,8 +55,6 @@ export const ClassBadgeList: React.FC<ClassBadgeListProps> = ({
                 {
                   width: iconSize,
                   height: iconSize,
-                  borderRadius: iconSize / 2,
-                  borderColor: branchColor,
                 },
               ]}
             >
@@ -61,9 +62,8 @@ export const ClassBadgeList: React.FC<ClassBadgeListProps> = ({
                 <Image
                   source={imageSource}
                   style={{
-                    width: iconSize * 0.8,
-                    height: iconSize * 0.8,
-                    borderRadius: (iconSize * 0.8) / 2,
+                    width: iconSize,
+                    height: iconSize,
                   }}
                   resizeMode="contain"
                 />
@@ -82,10 +82,11 @@ export const ClassBadgeList: React.FC<ClassBadgeListProps> = ({
               style={[
                 styles.heroName,
                 isSmall && styles.heroNameSmall,
+                { color: branchColor },
               ]}
               numberOfLines={1}
             >
-              {hero.name}
+              {displayName}
             </Text>
           </View>
         );
@@ -104,37 +105,37 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E1E28',
+    backgroundColor: theme.colors.surfaceElevated,
     borderRadius: theme.borderRadius.full,
     borderWidth: 1,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+  },
+  chipSmall: {
     paddingVertical: 3,
     paddingHorizontal: 8,
   },
-  chipSmall: {
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-  },
   iconWrapper: {
-    backgroundColor: '#14141A',
-    borderWidth: 1,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 6,
   },
   miniInitials: {
-    fontWeight: '800',
+    fontFamily: theme.fonts.bodySemiBold,
   },
   heroName: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.bodyMedium,
+    fontSize: 11.5,
+    color: theme.colors.textPrimary,
   },
   heroNameSmall: {
-    fontSize: 10,
+    fontSize: 11,
   },
   noneText: {
+    fontFamily: theme.fonts.bodyRegular,
     fontSize: 12,
     color: theme.colors.textMuted,
-    fontStyle: 'italic',
   },
 });

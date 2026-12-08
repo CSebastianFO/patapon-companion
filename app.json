@@ -7,17 +7,26 @@
     "icon": "./assets/images/icon.png",
     "scheme": "patapon-companion",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0D0D11",
+    "backgroundColor": "#121318",
+    "androidStatusBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "#121318",
+      "translucent": true
+    },
+    "androidNavigationBar": {
+      "backgroundColor": "#121318",
+      "barStyle": "light-content"
+    },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "package": "com.pataponcompanion.app",
       "versionCode": 1,
-      "backgroundColor": "#0D0D11",
+      "backgroundColor": "#121318",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#0D0D11"
+        "backgroundColor": "#121318"
       }
     },
     "web": {
@@ -25,7 +34,18 @@
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite"
-    ]
+      "expo-sqlite",
+      "expo-font"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c5beff7d-3093-4286-8e7b-fe77554c3fba"
+      }
+    }
   }
 }

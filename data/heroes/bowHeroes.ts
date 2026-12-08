@@ -59,6 +59,8 @@ export const BOW_HEROES: HeroClass[] = [
   {
     id: 'cannogabang',
     name: 'Cannogabang',
+    nameEs: 'Cañagabang',
+    nameEn: 'Cannogabang',
     branch: 'arco',
     obtainOrder: 7,
     unlockReqEs: 'Alcanza el Nivel 12 con Yumiyacha y Nivel 12 con Alosson.',
@@ -84,11 +86,10 @@ export const BOW_SKILL_USAGE_UNLOCKS: SkillUsageUnlock[] = [
   { id: 'won-unlock-3', heroId: 'wondabarappa', slotNumber: 3, unlockLevel: 1 },
   { id: 'won-unlock-4', heroId: 'wondabarappa', slotNumber: 4, unlockLevel: 20 },
 
-  // Pingrek (3 ranuras base + 1 a Nivel 20 = 4)
+  // Pingrek (2 ranuras base + 1 a Nivel 20 = 3)
   { id: 'pin-unlock-1', heroId: 'pingrek', slotNumber: 1, unlockLevel: 1 },
   { id: 'pin-unlock-2', heroId: 'pingrek', slotNumber: 2, unlockLevel: 1 },
-  { id: 'pin-unlock-3', heroId: 'pingrek', slotNumber: 3, unlockLevel: 1 },
-  { id: 'pin-unlock-4', heroId: 'pingrek', slotNumber: 4, unlockLevel: 20 },
+  { id: 'pin-unlock-3', heroId: 'pingrek', slotNumber: 3, unlockLevel: 20 },
 
   // Alosson (4 ranuras base + 1 a Nivel 20 = 5)
   { id: 'alo-unlock-1', heroId: 'alosson', slotNumber: 1, unlockLevel: 1 },
@@ -108,11 +109,12 @@ export const BOW_SKILL_USAGE_UNLOCKS: SkillUsageUnlock[] = [
   { id: 'jam-unlock-3', heroId: 'jamsch', slotNumber: 3, unlockLevel: 1 },
   { id: 'jam-unlock-4', heroId: 'jamsch', slotNumber: 4, unlockLevel: 20 },
 
-  // Cannogabang (3 ranuras base + 1 a Nivel 20 = 4)
+  // Cannogabang (4 ranuras base + 1 a Nivel 20 = 5)
   { id: 'cng-unlock-1', heroId: 'cannogabang', slotNumber: 1, unlockLevel: 1 },
   { id: 'cng-unlock-2', heroId: 'cannogabang', slotNumber: 2, unlockLevel: 1 },
   { id: 'cng-unlock-3', heroId: 'cannogabang', slotNumber: 3, unlockLevel: 1 },
-  { id: 'cng-unlock-4', heroId: 'cannogabang', slotNumber: 4, unlockLevel: 20 },
+  { id: 'cng-unlock-4', heroId: 'cannogabang', slotNumber: 4, unlockLevel: 1 },
+  { id: 'cng-unlock-5', heroId: 'cannogabang', slotNumber: 5, unlockLevel: 20 },
 ];
 
 // ============================================================================
@@ -596,7 +598,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'Hace que la ventana de precisión para lograr compases perfectos en Fiebre sea más amplia y permisiva.',
     descEn: 'Makes hitting perfect beats during Fever mode noticeably easier.',
-    sharedHeroIds: ['jamsch'],
+    sharedHeroIds: [],
   },
   {
     id: 'won-cls-2',
@@ -613,7 +615,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'Aumenta el daño total infligido por todo el escuadrón en un +5%.',
     descEn: 'Increases the total damage dealt by the entire squad by +5%.',
-    sharedHeroIds: ['jamsch'],
+    sharedHeroIds: [],
   },
   {
     id: 'won-cls-3',
@@ -630,7 +632,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'Reduce el daño total recibido por todo el escuadrón en un 5%.',
     descEn: 'Reduces the total damage taken by the entire squad by 5%.',
-    sharedHeroIds: ['jamsch'],
+    sharedHeroIds: [],
   },
   {
     id: 'won-cls-4',
@@ -647,7 +649,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'Aumenta la velocidad de desplazamiento del escuadrón al marchar con PATA PATA PATA PON. Bonificación de bienvenida: Potencia de ataque +50%.',
     descEn: 'Increases squad movement speed when marching with PATA PATA PATA PON. Welcome bonus: Attack power +50%.',
-    sharedHeroIds: ['jamsch'],
+    sharedHeroIds: [],
   },
 
   // --- PINGREK: Muros Glaciares y Magia Curativa ---
@@ -1138,7 +1140,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'Multiplica por 1.5 la tasa de probabilidad de causar sueño con las esferas sónicas.',
     descEn: '1.5x sleep rate for sonic balls.',
-    sharedHeroIds: ['wondabarappa'],
+    sharedHeroIds: [],
   },
   {
     id: 'jam-cls-2',
@@ -1155,7 +1157,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'Multiplica por 1.5 la tasa de quemar para las esferas sónicas ardientes emitidas mediante ataques cargados.',
     descEn: '1.5x burn rate for flaming sonic balls emitted with a charge attack.',
-    sharedHeroIds: ['wondabarappa'],
+    sharedHeroIds: [],
   },
   {
     id: 'jam-cls-3',
@@ -1172,7 +1174,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'La probabilidad de veneno de las esferas sónicas aumenta un +20% y las esporas del Modo Héroe se vuelven mucho más letales.',
     descEn: 'Poison rate for sonic balls +20%! Hero Mode spores become deadlier, poisoning foes more easily.',
-    sharedHeroIds: ['wondabarappa'],
+    sharedHeroIds: [],
   },
   {
     id: 'jam-cls-4',
@@ -1189,7 +1191,7 @@ export const BOW_CLASS_SKILLS: ClassSkillSeed[] = [
     xpWithMonkey: '50.000 EXP (50% desc.)',
     descEs: 'Las esporas de la habilidad del Superhéroe son aún más mortíferas; los enemigos caen envenenados con enorme facilidad. Bonificación de bienvenida: Todos los efectos de estado +10%.',
     descEn: 'Hero Skill spores are more deadly; foes will be poisoned more easily. Welcome bonus: All status effects +10%.',
-    sharedHeroIds: ['wondabarappa'],
+    sharedHeroIds: [],
   },
 
   // --- CANNOGABANG: Artillería Pesada (Cannons, Howitzers, Lasers) ---

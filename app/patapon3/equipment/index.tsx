@@ -25,7 +25,6 @@ export default function EquipmentMenuScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <ScreenHeader
         title={t.equipment.title}
-        subtitle={t.equipment.subtitle}
         rightElement={<LanguageToggle />}
       />
 
@@ -49,6 +48,7 @@ export default function EquipmentMenuScreen() {
               label={language === 'es' ? ENCHANTMENTS_ITEM.nameEs : ENCHANTMENTS_ITEM.nameEn}
               size={84}
               accentColor="#8946C5"
+              hideBorder
               onPress={() => router.push(ENCHANTMENTS_ITEM.route as any)}
             />
             <View style={styles.enchantmentNotice}>
@@ -69,7 +69,6 @@ export default function EquipmentMenuScreen() {
             <Text style={[styles.sectionTitle, { color: '#FF8000' }]}>
               {t.equipment.sectionTaterazay}
             </Text>
-            <Text style={styles.countText}>({taterazayWeapons.length})</Text>
           </View>
 
           <View style={styles.grid}>
@@ -82,6 +81,7 @@ export default function EquipmentMenuScreen() {
                   label={label}
                   size={76}
                   accentColor="#FF8000"
+                  hideBorder
                   onPress={() => router.push(`/patapon3/equipment/${weapon.id}`)}
                 />
               );
@@ -96,7 +96,6 @@ export default function EquipmentMenuScreen() {
             <Text style={[styles.sectionTitle, { color: '#3B82F6' }]}>
               {t.equipment.sectionYarida}
             </Text>
-            <Text style={styles.countText}>({yaridaWeapons.length})</Text>
           </View>
 
           <View style={styles.grid}>
@@ -109,6 +108,7 @@ export default function EquipmentMenuScreen() {
                   label={label}
                   size={76}
                   accentColor="#3B82F6"
+                  hideBorder
                   onPress={() => router.push(`/patapon3/equipment/${weapon.id}`)}
                 />
               );
@@ -123,7 +123,6 @@ export default function EquipmentMenuScreen() {
             <Text style={[styles.sectionTitle, { color: '#31B404' }]}>
               {t.equipment.sectionYumiyacha}
             </Text>
-            <Text style={styles.countText}>({yumiyachaWeapons.length})</Text>
           </View>
 
           <View style={styles.grid}>
@@ -136,6 +135,7 @@ export default function EquipmentMenuScreen() {
                   label={label}
                   size={76}
                   accentColor="#31B404"
+                  hideBorder
                   onPress={() => router.push(`/patapon3/equipment/${weapon.id}`)}
                 />
               );
@@ -150,7 +150,6 @@ export default function EquipmentMenuScreen() {
             <Text style={[styles.sectionTitle, { color: theme.colors.accentCyan }]}>
               {t.equipment.sectionDefensive}
             </Text>
-            <Text style={styles.countText}>({defensiveEquipment.length})</Text>
           </View>
 
           <View style={styles.grid}>
@@ -163,6 +162,7 @@ export default function EquipmentMenuScreen() {
                   label={label}
                   size={76}
                   accentColor={theme.colors.accentCyan}
+                  hideBorder
                   onPress={() => router.push(`/patapon3/equipment/${item.id}`)}
                 />
               );
@@ -183,14 +183,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xl,
   },
   sectionContainer: {
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.lg,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.xl,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -209,15 +210,10 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   sectionTitle: {
+    fontFamily: theme.fonts.displaySemiBold,
     fontSize: 16,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  countText: {
-    fontSize: 12,
-    color: theme.colors.textMuted,
-    marginLeft: 6,
-    fontWeight: '600',
+    lineHeight: 22,
+    letterSpacing: 0.3,
   },
   singleItemRow: {
     flexDirection: 'row',
@@ -228,15 +224,17 @@ const styles = StyleSheet.create({
     marginLeft: theme.spacing.sm,
   },
   enchantmentNoticeTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: theme.colors.textPrimary,
     marginBottom: 4,
   },
   enchantmentNoticeDesc: {
-    fontSize: 12,
-    color: theme.colors.textMuted,
-    lineHeight: 16,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13.5,
+    color: theme.colors.textSecondary,
+    lineHeight: 19,
   },
   grid: {
     flexDirection: 'row',

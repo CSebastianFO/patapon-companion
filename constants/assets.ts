@@ -558,6 +558,30 @@ export const ASSET_FILE_PATHS: Record<string, string> = {
   'item-chariot-chariot-of-light': 'assets/images/items/chariot/item-chariot-chariot-of-light.png',
   'item-chariot-deedsarus-darktank': 'assets/images/items/chariot/item-chariot-deedsarus-darktank.png',
   'item-chariot-gargan-war-machine': 'assets/images/items/chariot/item-chariot-gargan-war-machine.png',
+
+  // Nuevos ítems sincronizados desde Patapon Wiki
+  'item-sword-the-butcher': 'assets/images/items/sword/item-sword-the-butcher.png',
+  'item-arm-sleepy-arm': 'assets/images/items/arm/item-arm-sleepy-arm.png',
+  'item-greatblade-sleepy-greatblade': 'assets/images/items/greatblade/item-greatblade-sleepy-greatblade.png',
+  'item-spear-repel-spear': 'assets/images/items/spear/item-spear-repel-spear.png',
+  'item-spear-gesundbeit': 'assets/images/items/spear/item-spear-gesundbeit.png',
+  'item-spear-yumspar': 'assets/images/items/spear/item-spear-yumspar.png',
+  'item-halberd-incensar': 'assets/images/items/halberd/item-halberd-incensar.png',
+  'item-longbow-poison-longbow': 'assets/images/items/longbow/item-longbow-poison-longbow.png',
+  'item-helmet-shubaba-gale-helm': 'assets/images/items/helmet/item-helmet-shubaba-gale-helm.png',
+  'item-helmet-malevolent-uramus-helm': 'assets/images/items/helmet/item-helmet-malevolent-uramus-helm.png',
+  'item-helmet-bald-cap': 'assets/images/items/helmet/item-helmet-bald-cap.png',
+  'item-helmet-clown-helm': 'assets/images/items/helmet/item-helmet-clown-helm.png',
+  'item-helmet-otherworld-jupiter-head': 'assets/images/items/helmet/item-helmet-otherworld-jupiter-head.png',
+  'item-helmet-gero-helm-of-valor': 'assets/images/items/helmet/item-helmet-gero-helm-of-valor.png',
+  'item-helmet-straw-boing-helm': 'assets/images/items/helmet/item-helmet-straw-boing-helm.png',
+  'item-helmet-thief-jirokichi-helm': 'assets/images/items/helmet/item-helmet-thief-jirokichi-helm.png',
+  'item-helmet-masamune-helm': 'assets/images/items/helmet/item-helmet-masamune-helm.png',
+  'item-helmet-karib-rampage-helm': 'assets/images/items/helmet/item-helmet-karib-rampage-helm.png',
+  'item-helmet-marina-sea-helm': 'assets/images/items/helmet/item-helmet-marina-sea-helm.png',
+  'item-horse-wide-awake-horse': 'assets/images/items/horse/item-horse-wide-awake-horse.png',
+  'item-chariot-flame-chariot': 'assets/images/items/chariot/item-chariot-flame-chariot.png',
+  'item-chariot-critical-chariot': 'assets/images/items/chariot/item-chariot-critical-chariot.png',
 };
 
 /**
@@ -1033,6 +1057,30 @@ export const ASSET_MAP: Record<string, ImageSourcePropType | null> = {
   'item-chariot-chariot-of-light': require('../assets/images/items/chariot/item-chariot-chariot-of-light.png'),
   'item-chariot-deedsarus-darktank': require('../assets/images/items/chariot/item-chariot-deedsarus-darktank.png'),
   'item-chariot-gargan-war-machine': require('../assets/images/items/chariot/item-chariot-gargan-war-machine.png'),
+
+  // Nuevos ítems sincronizados desde Patapon Wiki
+  'item-sword-the-butcher': require('../assets/images/items/sword/item-sword-the-butcher.png'),
+  'item-arm-sleepy-arm': require('../assets/images/items/arm/item-arm-sleepy-arm.png'),
+  'item-greatblade-sleepy-greatblade': require('../assets/images/items/greatblade/item-greatblade-sleepy-greatblade.png'),
+  'item-spear-repel-spear': require('../assets/images/items/spear/item-spear-repel-spear.png'),
+  'item-spear-gesundbeit': require('../assets/images/items/spear/item-spear-gesundbeit.png'),
+  'item-spear-yumspar': require('../assets/images/items/spear/item-spear-yumspar.png'),
+  'item-halberd-incensar': require('../assets/images/items/halberd/item-halberd-incensar.png'),
+  'item-longbow-poison-longbow': require('../assets/images/items/longbow/item-longbow-poison-longbow.png'),
+  'item-helmet-shubaba-gale-helm': require('../assets/images/items/helmet/item-helmet-shubaba-gale-helm.png'),
+  'item-helmet-malevolent-uramus-helm': require('../assets/images/items/helmet/item-helmet-malevolent-uramus-helm.png'),
+  'item-helmet-bald-cap': require('../assets/images/items/helmet/item-helmet-bald-cap.png'),
+  'item-helmet-clown-helm': require('../assets/images/items/helmet/item-helmet-clown-helm.png'),
+  'item-helmet-otherworld-jupiter-head': require('../assets/images/items/helmet/item-helmet-otherworld-jupiter-head.png'),
+  'item-helmet-gero-helm-of-valor': require('../assets/images/items/helmet/item-helmet-gero-helm-of-valor.png'),
+  'item-helmet-straw-boing-helm': require('../assets/images/items/helmet/item-helmet-straw-boing-helm.png'),
+  'item-helmet-thief-jirokichi-helm': require('../assets/images/items/helmet/item-helmet-thief-jirokichi-helm.png'),
+  'item-helmet-masamune-helm': require('../assets/images/items/helmet/item-helmet-masamune-helm.png'),
+  'item-helmet-karib-rampage-helm': require('../assets/images/items/helmet/item-helmet-karib-rampage-helm.png'),
+  'item-helmet-marina-sea-helm': require('../assets/images/items/helmet/item-helmet-marina-sea-helm.png'),
+  'item-horse-wide-awake-horse': require('../assets/images/items/horse/item-horse-wide-awake-horse.png'),
+  'item-chariot-flame-chariot': require('../assets/images/items/chariot/item-chariot-flame-chariot.png'),
+  'item-chariot-critical-chariot': require('../assets/images/items/chariot/item-chariot-critical-chariot.png'),
 };
 
 /**

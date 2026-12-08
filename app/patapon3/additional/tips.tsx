@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../../components/ScreenHeader';
-import { CollapsibleIndex, IndexItem } from '../../../components/CollapsibleIndex';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { theme } from '../../../constants/theme';
@@ -124,13 +123,6 @@ export default function TipsScreen() {
     }
   };
 
-  const indexItems: IndexItem[] = TREE_SECTIONS.map((sec) => ({
-    id: sec.id,
-    title: language === 'es' ? sec.titleEs : sec.titleEn,
-    badge: language === 'es' ? sec.badgeEs : sec.badgeEn,
-    accentColor: sec.accentColor,
-  }));
-
   const windowDimensions = Dimensions.get('window');
   const previewWidth = windowDimensions.width - theme.spacing.md * 2 - theme.spacing.lg * 2;
   const previewHeight = Math.round(previewWidth * (544 / 960));
@@ -143,7 +135,6 @@ export default function TipsScreen() {
       <StatusBar barStyle="light-content" />
       <ScreenHeader
         title={t.additional.tips}
-        subtitle={language === 'es' ? 'Árboles de evolución de clases' : 'Class Evolution Trees'}
         rightElement={<LanguageToggle />}
       />
 
@@ -153,28 +144,6 @@ export default function TipsScreen() {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        {/* Descripción general */}
-        <View style={styles.introCard}>
-          <Text style={styles.introTitle}>
-            {language === 'es' ? 'Guía de Evolución de Clases' : 'Class Evolution Guide'}
-          </Text>
-          <Text style={styles.introDescription}>
-            {language === 'es'
-              ? 'En Patapon 3 cada rama cuenta con 7 clases con requisitos específicos de nivel y clase previa para desbloquearse. Toca cualquier diagrama para ampliarlo con zoom interactivo.'
-              : 'In Patapon 3 each branch features 7 hero classes with specific level and predecessor class unlock requirements. Tap any tree to inspect it with interactive zoom.'}
-          </Text>
-        </View>
-
-        {/* Índice Desplegable */}
-        <View style={styles.indexWrapper}>
-          <CollapsibleIndex
-            items={indexItems}
-            onSelectSection={scrollToSection}
-            titleEs="Índice de Ramas"
-            titleEn="Branches Index"
-          />
-        </View>
-
         {/* Tarjetas de Árboles */}
         {TREE_SECTIONS.map((sec) => {
           const title = language === 'es' ? sec.titleEs : sec.titleEn;
@@ -466,37 +435,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xl,
-  },
-  introCard: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.md,
-  },
-  introTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: theme.colors.text,
-    marginBottom: 6,
-  },
-  introDescription: {
-    fontSize: 13,
-    color: theme.colors.textMuted,
-    lineHeight: 18,
-  },
-  indexWrapper: {
-    marginBottom: theme.spacing.md,
   },
   treeCard: {
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
+    borderRadius: theme.radius.lg,
     borderWidth: 1.5,
-    padding: theme.spacing.md,
-    marginBottom: theme.spacing.lg,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.xl,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
@@ -518,32 +466,36 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   cardTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: theme.colors.text,
+    fontFamily: theme.fonts.displaySemiBold,
+    fontSize: 16,
+    lineHeight: 22,
+    color: theme.colors.textPrimary,
     flex: 1,
   },
   badgeContainer: {
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: theme.borderRadius.sm,
-    backgroundColor: theme.colors.surfaceLight,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surfaceElevated,
   },
   badgeText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: theme.fonts.bodyMedium,
+    fontSize: 11.5,
+    fontVariant: ['tabular-nums'],
   },
   cardSummary: {
-    fontSize: 12,
-    color: theme.colors.textMuted,
-    lineHeight: 17,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13.5,
+    color: theme.colors.textSecondary,
+    lineHeight: 19,
     marginBottom: 6,
   },
   heroListText: {
-    fontSize: 12,
-    color: theme.colors.text,
-    lineHeight: 17,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13.5,
+    color: theme.colors.textPrimary,
+    lineHeight: 19,
   },
   imageContainer: {
     width: '100%',

@@ -255,16 +255,10 @@ export function runAudit(): AuditResult {
       }
     }
 
-    // Reglas de compatibilidad de la Wiki de Patapon 3
+    // Reglas de compatibilidad oficiales de los 21 Uberheroes en la Wiki de Patapon 3
     if (item.categoryId === 'helmet') {
-      if (item.equipableHeroIds.includes('destrobo')) {
-        errors.push(`Ítem de casco ${item.id} incluye 'destrobo' (Destrobo no equipa cascos).`);
-      }
-      if (item.equipableHeroIds.includes('bowmunk')) {
-        errors.push(`Ítem de casco ${item.id} incluye 'bowmunk' (Bowmunk no equipa cascos).`);
-      }
-      if (item.equipableHeroIds.includes('oohoroc')) {
-        errors.push(`Ítem de casco ${item.id} incluye 'oohoroc' (Oohoroc usa calzado, no cascos).`);
+      if (item.equipableHeroIds.length !== 21) {
+        errors.push(`Ítem de casco ${item.id} debe ser equipable por los 21 Uberheroes, tiene ${item.equipableHeroIds.length}.`);
       }
     }
 
@@ -278,8 +272,14 @@ export function runAudit(): AuditResult {
     }
 
     if (item.categoryId === 'spear') {
-      if (item.equipableHeroIds.includes('taterazay')) {
-        errors.push(`Ítem de lanza ${item.id} incluye 'taterazay' (Taterazay no equipa lanzas).`);
+      if (!item.equipableHeroIds.includes('taterazay')) {
+        errors.push(`Ítem de jabalina ${item.id} debe incluir 'taterazay' (Taterazay equipa jabalinas al Nv. 10).`);
+      }
+    }
+
+    if (item.categoryId === 'halberd') {
+      if (!item.equipableHeroIds.includes('guardira')) {
+        errors.push(`Ítem de lanza ${item.id} debe incluir 'guardira' (Guardira equipa lanzas al Nv. 15).`);
       }
     }
   }
@@ -296,18 +296,18 @@ export function runAudit(): AuditResult {
 
   // 7. ENCANTAMIENTOS (OFENSIVOS Y DEFENSIVOS SEGÚN WIKI OFICIAL)
   summary.totalEnchantments = INITIAL_ENCHANTMENTS.length;
-  console.log(`[7] Verificando Encantamientos Oficiales (${INITIAL_ENCHANTMENTS.length}/12)...`);
+  console.log(`[7] Verificando Encantamientos Oficiales (${INITIAL_ENCHANTMENTS.length}/14)...`);
   checkUniqueIds('enchantments', INITIAL_ENCHANTMENTS, errors);
 
-  if (INITIAL_ENCHANTMENTS.length !== 12) {
-    errors.push(`Se esperaban 12 encantamientos oficiales (5 ofensivos + 7 defensivos), se encontraron ${INITIAL_ENCHANTMENTS.length}.`);
+  if (INITIAL_ENCHANTMENTS.length !== 14) {
+    errors.push(`Se esperaban 14 encantamientos oficiales (7 ofensivos + 7 defensivos), se encontraron ${INITIAL_ENCHANTMENTS.length}.`);
   }
 
   const offensiveEnchants = INITIAL_ENCHANTMENTS.filter((e) => e.equipmentType === 'offensive');
   const defensiveEnchants = INITIAL_ENCHANTMENTS.filter((e) => e.equipmentType === 'defensive');
 
-  if (offensiveEnchants.length !== 5) {
-    errors.push(`Se esperaban 5 encantamientos ofensivos, se encontraron ${offensiveEnchants.length}.`);
+  if (offensiveEnchants.length !== 7) {
+    errors.push(`Se esperaban 7 encantamientos ofensivos, se encontraron ${offensiveEnchants.length}.`);
   }
   if (defensiveEnchants.length !== 7) {
     errors.push(`Se esperaban 7 encantamientos defensivos, se encontraron ${defensiveEnchants.length}.`);

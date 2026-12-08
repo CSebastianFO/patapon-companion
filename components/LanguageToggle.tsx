@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useLanguage } from '../contexts/LanguageContext';
 import { theme } from '../constants/theme';
 
@@ -8,13 +8,15 @@ export const LanguageToggle: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        style={[
+      <Pressable
+        style={({ pressed }) => [
           styles.button,
           language === 'es' && styles.buttonActive,
+          pressed && { opacity: 0.82 },
         ]}
         onPress={() => setLanguage('es')}
-        activeOpacity={0.8}
+        hitSlop={4}
+        accessibilityRole="button"
         accessibilityLabel="Cambiar idioma a Español"
       >
         <Text
@@ -25,17 +27,19 @@ export const LanguageToggle: React.FC = () => {
         >
           ES
         </Text>
-      </TouchableOpacity>
+      </Pressable>
 
       <View style={styles.separator} />
 
-      <TouchableOpacity
-        style={[
+      <Pressable
+        style={({ pressed }) => [
           styles.button,
           language === 'en' && styles.buttonActive,
+          pressed && { opacity: 0.82 },
         ]}
         onPress={() => setLanguage('en')}
-        activeOpacity={0.8}
+        hitSlop={4}
+        accessibilityRole="button"
         accessibilityLabel="Change language to English"
       >
         <Text
@@ -46,7 +50,7 @@ export const LanguageToggle: React.FC = () => {
         >
           EN
         </Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 };
@@ -62,9 +66,13 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   button: {
+    minWidth: 44,
+    minHeight: 38,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: theme.borderRadius.full,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonActive: {
     backgroundColor: theme.colors.accentRed,
@@ -76,9 +84,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 2,
   },
   label: {
+    fontFamily: theme.fonts.bodySemiBold,
     fontSize: 12,
-    fontWeight: '700',
-    color: theme.colors.textMuted,
+    color: theme.colors.textSecondary,
     letterSpacing: 0.5,
   },
   labelActive: {

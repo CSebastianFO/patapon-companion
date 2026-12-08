@@ -10,9 +10,7 @@ import {
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '../../../components/ScreenHeader';
-import { RoundIconButton } from '../../../components/RoundIconButton';
 import { LanguageToggle } from '../../../components/LanguageToggle';
-import { CollapsibleIndex, IndexItem } from '../../../components/CollapsibleIndex';
 import { DataTable, ColumnDef } from '../../../components/DataTable';
 import { ClassBadgeList } from '../../../components/ClassBadgeList';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -23,6 +21,7 @@ import {
   EquipmentRarityGroup,
 } from '../../../database/repositories/equipmentRepository';
 import { EquipmentCategory, EquipmentItem, EquipmentRarity } from '../../../models/Equipment';
+import { HeroSummary } from '../../../models/HeroClass';
 import { AssetKey, ASSET_MAP } from '../../../constants/assets';
 
 export default function EquipmentCategoryScreen() {
@@ -95,26 +94,14 @@ export default function EquipmentCategoryScreen() {
       ? 'Equipamiento Defensivo'
       : 'Defensive Equipment';
 
-  // Configuración oficial de las 5 rarezas de Patapon 3
+  // Configuración oficial de las 5 rarezas de Patapon 3 (Wiki EN/ES)
   const rarityConfig: Record<EquipmentRarity, { nameEs: string; nameEn: string; color: string; badgeBg: string }> = {
-    common: { nameEs: 'Común', nameEn: 'Common', color: '#FFFFFF', badgeBg: 'rgba(255, 255, 255, 0.10)' },
-    enchanted: { nameEs: 'Encantado', nameEn: 'Enchanted', color: '#8946C5', badgeBg: 'rgba(255, 255, 255, 0.10)' },
-    unique: { nameEs: 'Único', nameEn: 'Unique', color: '#FF8000', badgeBg: 'rgba(255, 255, 255, 0.10)' },
-    'super-unique': { nameEs: 'Súper Único', nameEn: 'Super Unique', color: '#8A0868', badgeBg: 'rgba(255, 255, 255, 0.10)' },
-    ultimate: { nameEs: 'Definitivo', nameEn: 'Ultimate', color: '#31B404', badgeBg: 'rgba(255, 255, 255, 0.10)' },
+    common: { nameEs: 'Normales', nameEn: 'Common', color: '#FFFFFF', badgeBg: 'rgba(255, 255, 255, 0.10)' },
+    enchanted: { nameEs: 'Encantados', nameEn: 'Enchanted', color: '#8946C5', badgeBg: 'rgba(255, 255, 255, 0.10)' },
+    unique: { nameEs: 'Únicos', nameEn: 'Unique', color: '#FF8000', badgeBg: 'rgba(255, 255, 255, 0.10)' },
+    'super-unique': { nameEs: 'Super Únicos', nameEn: 'Super Unique', color: '#8A0868', badgeBg: 'rgba(255, 255, 255, 0.10)' },
+    ultimate: { nameEs: 'Equipamiento Definitivo', nameEn: 'Ultimate', color: '#31B404', badgeBg: 'rgba(255, 255, 255, 0.10)' },
   };
-
-  // Construir elementos para el índice desplegable
-  const indexItems: IndexItem[] = groupedItems.map((group) => {
-    const conf = rarityConfig[group.rarity];
-    const title = language === 'es' ? conf.nameEs : conf.nameEn;
-    return {
-      id: `rarity-${group.rarity}`,
-      title,
-      badge: `${group.items.length}`,
-      accentColor: conf.color,
-    };
-  });
 
   // Columnas para DataTable de Ítems de Equipamiento
   const getItemColumns = (rarityColor: string): ColumnDef<EquipmentItem>[] => [
@@ -126,7 +113,7 @@ export default function EquipmentCategoryScreen() {
         const imageSource = ASSET_MAP[item.iconKey];
         return (
           <View style={styles.itemNameCell}>
-            <View style={[styles.itemImageContainer, { borderColor: rarityColor }]}>
+            <View style={styles.itemImageContainer}>
               {imageSource ? (
                 <Image
                   source={imageSource}
@@ -141,9 +128,17 @@ export default function EquipmentCategoryScreen() {
                 </View>
               )}
             </View>
-            <Text style={[styles.itemNameText, { color: rarityColor }]} numberOfLines={2}>
-              {language === 'es' ? item.nameEs : item.nameEn}
-            </Text>
+            {item.rarity === 'super-unique' ? (
+              <View style={styles.superUniqueNamePill}>
+                <Text style={styles.superUniqueNameText} numberOfLines={2}>
+                  {language === 'es' ? item.nameEs : item.nameEn}
+                </Text>
+              </View>
+            ) : (
+              <Text style={[styles.itemNameText, { color: rarityColor }]} numberOfLines={2}>
+                {language === 'es' ? item.nameEs : item.nameEn}
+              </Text>
+            )}
           </View>
         );
       },
@@ -161,20 +156,28 @@ export default function EquipmentCategoryScreen() {
     {
       key: 'effect',
       title: language === 'es' ? 'Efecto Especial' : 'Special Effect',
-      width: 240,
+      width: 260,
       render: (item) => (
         <Text style={styles.descText}>
           {language === 'es' ? item.effectEs : item.effectEn}
         </Text>
       ),
     },
-    {
-      key: 'equipableHeroes',
-      title: language === 'es' ? 'Equipable por' : 'Equipable By',
-      width: 170,
-      render: (item) => <ClassBadgeList heroes={item.equipableHeroes} size="sm" />,
-    },
   ];
+
+  // Unión deduplicada de clases equipables para toda la categoría
+  const categoryEquipableHeroes: HeroSummary[] = [];
+  const seenHeroIds = new Set<string>();
+  for (const group of groupedItems) {
+    for (const item of group.items) {
+      for (const hero of item.equipableHeroes) {
+        if (!seenHeroIds.has(hero.id)) {
+          seenHeroIds.add(hero.id);
+          categoryEquipableHeroes.push(hero);
+        }
+      }
+    }
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -195,30 +198,14 @@ export default function EquipmentCategoryScreen() {
           contentContainerStyle={styles.contentContainer}
           showsVerticalScrollIndicator={false}
         >
-          {/* Tarjeta de cabecera de la categoría */}
-          <View style={[styles.heroCard, { borderColor: classificationColor }]}>
-            <RoundIconButton
-              assetKey={(category?.iconKey ?? 'eq-espada') as AssetKey}
-              label={categoryName}
-              size={80}
-              accentColor={classificationColor}
-              onPress={() => {}}
-              showFileNameHint={false}
-            />
-
-            <View style={[styles.badge, { backgroundColor: classificationColor }]}>
-              <Text style={styles.badgeText}>{classificationLabel}</Text>
+          {/* Bloque único de clases equipables para este tipo de equipamiento */}
+          {categoryEquipableHeroes.length > 0 && (
+            <View style={styles.equipableCard}>
+              <Text style={styles.equipableLabel}>
+                {language === 'es' ? 'Equipable por:' : 'Equipable by:'}
+              </Text>
+              <ClassBadgeList heroes={categoryEquipableHeroes} size="sm" />
             </View>
-          </View>
-
-          {/* Índice desplegable por rarezas */}
-          {indexItems.length > 0 && (
-            <CollapsibleIndex
-              items={indexItems}
-              onSelectSection={scrollToSection}
-              titleEs="Rarezas disponibles"
-              titleEn="Available Rarities"
-            />
           )}
 
           {/* Tablas por cada grupo de rareza */}
@@ -236,15 +223,26 @@ export default function EquipmentCategoryScreen() {
                 }}
               >
                 <View style={styles.sectionHeaderRow}>
-                  <View style={[styles.rarityDot, { backgroundColor: conf.color }]} />
-                  <Text style={[styles.rarityTitle, { color: conf.color }]}>
-                    {rarityTitle}
-                  </Text>
-                  <View style={[styles.rarityBadgePill, { borderColor: conf.color }]}>
-                    <Text style={[styles.rarityBadgePillText, { color: conf.color }]}>
-                      {group.items.length}
+                  <View
+                    style={[
+                      styles.rarityDot,
+                      {
+                        backgroundColor:
+                          group.rarity === 'super-unique'
+                            ? theme.colors.superUniqueText
+                            : conf.color,
+                      },
+                    ]}
+                  />
+                  {group.rarity === 'super-unique' ? (
+                    <View style={styles.superUniqueHeaderPill}>
+                      <Text style={styles.superUniqueHeaderText}>{rarityTitle}</Text>
+                    </View>
+                  ) : (
+                    <Text style={[styles.rarityTitle, { color: conf.color }]}>
+                      {rarityTitle}
                     </Text>
-                  </View>
+                  )}
                 </View>
 
                 <DataTable
@@ -271,7 +269,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.xl,
   },
   loadingBox: {
@@ -279,38 +278,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  heroCard: {
-    width: '100%',
+  equipableCard: {
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1.5,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     padding: theme.spacing.md,
-    alignItems: 'center',
     marginBottom: theme.spacing.sm,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 3,
   },
-  badge: {
-    paddingHorizontal: 12,
-    paddingVertical: 3,
-    borderRadius: theme.borderRadius.full,
-    marginTop: 4,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#121216',
+  equipableLabel: {
+    fontFamily: theme.fonts.bodyMedium,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: theme.colors.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 8,
   },
   raritySection: {
-    marginTop: 14,
+    marginTop: theme.spacing.xl,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   rarityDot: {
     width: 8,
@@ -319,9 +310,24 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   rarityTitle: {
+    fontFamily: theme.fonts.displaySemiBold,
+    fontSize: 16,
+    lineHeight: 22,
+    letterSpacing: 0.2,
+  },
+  superUniqueHeaderPill: {
+    backgroundColor: theme.colors.superUniqueBg,
+    borderColor: theme.colors.superUniqueBorder,
+    borderWidth: 1,
+    borderRadius: theme.radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  superUniqueHeaderText: {
+    fontFamily: theme.fonts.displaySemiBold,
     fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    lineHeight: 20,
+    color: theme.colors.superUniqueText,
   },
   rarityBadgePill: {
     paddingHorizontal: 7,
@@ -347,15 +353,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   itemImageContainer: {
-    width: 62,
-    height: 62,
-    borderRadius: 6,
-    backgroundColor: '#D1D5DB',
-    borderWidth: 1.5,
+    width: 56,
+    height: 56,
+    flexShrink: 0,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    borderColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
-    overflow: 'hidden',
-    padding: 4,
   },
   itemImage: {
     width: '100%',
@@ -372,17 +377,37 @@ const styles = StyleSheet.create({
   },
   itemNameText: {
     flex: 1,
-    fontSize: 13,
-    fontWeight: '800',
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 14,
+    lineHeight: 19,
+  },
+  superUniqueNamePill: {
+    flex: 1,
+    backgroundColor: theme.colors.superUniqueBg,
+    borderColor: theme.colors.superUniqueBorder,
+    borderWidth: 1,
+    borderRadius: theme.radius.sm,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  superUniqueNameText: {
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 13.5,
+    lineHeight: 18,
+    color: theme.colors.superUniqueText,
   },
   statsText: {
-    fontSize: 11,
-    color: theme.colors.text,
-    lineHeight: 15,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13,
+    color: theme.colors.textPrimary,
+    lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
   descText: {
-    fontSize: 11,
-    color: theme.colors.textMuted,
-    lineHeight: 15,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13,
+    color: theme.colors.textSecondary,
+    lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   },
 });

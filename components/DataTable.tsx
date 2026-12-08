@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    backgroundColor: '#242430',
+    backgroundColor: theme.colors.surfaceElevated,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,
     paddingVertical: 10,
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerText: {
+    fontFamily: theme.fonts.bodySemiBold,
     fontSize: 12,
-    fontWeight: '800',
     color: theme.colors.accentOrange,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
@@ -180,15 +180,15 @@ const styles = StyleSheet.create({
   dataRow: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: '#262634',
+    borderBottomColor: theme.colors.border,
     paddingVertical: 10,
     alignItems: 'center',
   },
   dataRowEven: {
-    backgroundColor: '#1C1C24',
+    backgroundColor: theme.colors.surface,
   },
   dataRowOdd: {
-    backgroundColor: '#171720',
+    backgroundColor: '#171922',
   },
   dataRowLast: {
     borderBottomWidth: 0,
@@ -198,9 +198,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cellText: {
-    fontSize: 12,
-    color: theme.colors.text,
-    lineHeight: 17,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13.5,
+    color: theme.colors.textPrimary,
+    lineHeight: 19,
   },
   emptyContainer: {
     padding: 24,
@@ -212,8 +213,9 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   emptyText: {
-    fontSize: 13,
-    color: theme.colors.textMuted,
-    fontStyle: 'italic',
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 13.5,
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
   },
 });

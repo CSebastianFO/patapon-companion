@@ -3,7 +3,7 @@ import {
   View,
   Text,
   Image,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   ViewStyle,
 } from 'react-native';
@@ -19,6 +19,8 @@ interface RoundIconButtonProps {
   accentColor?: string;
   borderColor?: string;
   labelColor?: string;
+  circleBackgroundColor?: string;
+  hideBorder?: boolean;
   containerStyle?: ViewStyle;
   showFileNameHint?: boolean;
 }
@@ -32,6 +34,8 @@ export const RoundIconButton: React.FC<RoundIconButtonProps> = ({
   accentColor,
   borderColor,
   labelColor,
+  circleBackgroundColor,
+  hideBorder = false,
   containerStyle,
   showFileNameHint = true,
 }) => {
@@ -51,10 +55,13 @@ export const RoundIconButton: React.FC<RoundIconButtonProps> = ({
   const resolvedBorderColor = borderColor || accentColor || theme.colors.border;
 
   return (
-    <TouchableOpacity
-      style={[styles.container, containerStyle]}
+    <Pressable
+      style={({ pressed }) => [
+        styles.container,
+        containerStyle,
+        pressed && { opacity: 0.82 },
+      ]}
       onPress={onPress}
-      activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
@@ -64,20 +71,24 @@ export const RoundIconButton: React.FC<RoundIconButtonProps> = ({
           {
             width: size,
             height: size,
-            borderRadius: size / 2,
-            borderColor: resolvedBorderColor,
-            backgroundColor: imageSource ? '#D1D5DB' : theme.colors.surface,
+            borderRadius: hideBorder ? 0 : size / 2,
+            borderWidth: hideBorder ? 0 : 2,
+            borderColor: hideBorder ? 'transparent' : resolvedBorderColor,
+            backgroundColor: hideBorder
+              ? 'transparent'
+              : circleBackgroundColor ?? (imageSource ? '#D1D5DB' : theme.colors.surface),
           },
+          hideBorder && styles.noShadow,
         ]}
       >
         {imageSource ? (
           <Image
             source={imageSource}
             style={[
-              styles.image,
+              hideBorder ? styles.imageNoRadius : styles.image,
               {
-                width: size * 0.80,
-                height: size * 0.80,
+                width: hideBorder ? '100%' : size * 0.80,
+                height: hideBorder ? '100%' : size * 0.80,
               },
             ]}
             resizeMode="contain"
@@ -120,7 +131,7 @@ export const RoundIconButton: React.FC<RoundIconButtonProps> = ({
           {expectedFileName}
         </Text>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
@@ -128,6 +139,8 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'flex-start',
+    minWidth: 44,
+    minHeight: 44,
     width: 96,
     marginVertical: 8,
     marginHorizontal: 4,
@@ -145,6 +158,16 @@ const styles = StyleSheet.create({
   },
   image: {
     borderRadius: theme.borderRadius.full,
+  },
+  imageNoRadius: {
+    borderRadius: 0,
+  },
+  noShadow: {
+    shadowColor: 'transparent',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    elevation: 0,
   },
   fallbackContainer: {
     alignItems: 'center',
@@ -165,15 +188,16 @@ const styles = StyleSheet.create({
   },
   label: {
     marginTop: 6,
+    fontFamily: theme.fonts.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
-    color: theme.colors.text,
+    color: theme.colors.textPrimary,
     textAlign: 'center',
-    lineHeight: 15,
+    lineHeight: 16,
   },
   subLabel: {
-    fontSize: 10,
-    color: theme.colors.textMuted,
+    fontFamily: theme.fonts.bodyRegular,
+    fontSize: 11,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
     marginTop: 2,
   },

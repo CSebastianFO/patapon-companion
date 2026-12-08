@@ -3,6 +3,16 @@ import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { Stack, ThemeProvider, DarkTheme } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  useFonts,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from '@expo-google-fonts/plus-jakarta-sans';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+} from '@expo-google-fonts/inter';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { initDatabase } from '../database/db';
 import { theme } from '../constants/theme';
@@ -11,14 +21,21 @@ const customDarkTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: '#0D0D11',
-    card: '#0D0D11',
+    background: theme.colors.background,
+    card: theme.colors.background,
   },
 };
 
 export default function RootLayout() {
   const [isDbReady, setIsDbReady] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
+  const [fontsLoaded, fontError] = useFonts({
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
 
   useEffect(() => {
     async function prepare() {
@@ -33,7 +50,7 @@ export default function RootLayout() {
     prepare();
   }, []);
 
-  if (!isDbReady) {
+  if (!isDbReady || (!fontsLoaded && !fontError)) {
     return (
       <View style={styles.loadingContainer}>
         <StatusBar style="light" />
@@ -54,7 +71,7 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={styles.rootContainer}>
       <View style={styles.rootContainer}>
         <ThemeProvider value={customDarkTheme}>
           <LanguageProvider>
@@ -63,7 +80,7 @@ export default function RootLayout() {
               screenOptions={{
                 headerShown: false,
                 contentStyle: {
-                  backgroundColor: '#0D0D11',
+                  backgroundColor: theme.colors.background,
                 },
                 animation: 'fade',
               }}
@@ -89,11 +106,11 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   rootContainer: {
     flex: 1,
-    backgroundColor: '#0D0D11',
+    backgroundColor: theme.colors.background,
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#0D0D11',
+    backgroundColor: theme.colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,

@@ -10,7 +10,7 @@
 - **Habilidades de clase y herencias (*Class & Set Skills*):** Explora las habilidades propias y heredables con navegación cruzada directa entre héroes.
 - **Equipamiento y compatibilidad por clase:** Revisa armas, armaduras, encantamientos y qué clases pueden equiparlos.
 - **Base de datos local SQLite (`expo-sqlite`):** Toda la información se almacena y consulta localmente en el dispositivo sin necesidad de conexión a internet.
-- **Entorno portable con Docker:** Contenedor Linux preconfigurado con Node.js 20, JDK 17 y Android SDK/NDK para programar en Expo y compilar el APK desde cualquier PC sin instalar dependencias globales.
+- **Entorno portable con Docker:** Contenedor Linux preconfigurado con Node.js 22 LTS, JDK 17 y Android SDK/NDK para programar en Expo y compilar el APK desde cualquier PC sin instalar dependencias globales.
 
 ---
 
@@ -20,7 +20,7 @@
 - **Expo SDK** (`~58.0.23`) con **Expo Router** (`~58.0.30`)
 - **TypeScript** (`~6.0.3`)
 - **SQLite** (`expo-sqlite` `~58.0.15`)
-- **Docker** y **Docker Compose** (`node:20-bookworm`, OpenJDK 17, Android SDK/NDK)
+- **Docker** y **Docker Compose** (`node:22-bookworm`, OpenJDK 17, Android SDK/NDK)
 
 ---
 

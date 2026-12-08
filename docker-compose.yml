@@ -1,7 +1,10 @@
 services:
   dev:
-    build: .
-    image: patapon-env
+    build:
+      context: .
+      target: dev
+    image: patapon-env:dev
+    working_dir: /app
     ports:
       - "8081:8081"
       - "19000:19000"
@@ -17,15 +20,24 @@ services:
     tty: true
 
   builder:
-    build: .
-    image: patapon-env
+    build:
+      context: .
+      target: builder
+    image: patapon-env:builder
+    working_dir: /app
     environment:
       - GRADLE_USER_HOME=/root/.gradle
     volumes:
       - .:/app
       - node_modules_cache:/app/node_modules
       - gradle_cache:/root/.gradle
-    command: sh -c "npm install && npx expo prebuild --platform android --clean && cd android && ./gradlew assembleRelease && mkdir -p /app/output && cp app/build/outputs/apk/release/app-release.apk /app/output/Patapon3Companion.apk"
+    command: >
+      sh -c "npm install &&
+      npx expo prebuild --platform android --clean &&
+      cd android &&
+      ./gradlew assembleRelease &&
+      mkdir -p /app/output &&
+      cp app/build/outputs/apk/release/app-release.apk /app/output/Patapon3Companion.apk"
 
 volumes:
   node_modules_cache:

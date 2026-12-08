@@ -48,18 +48,20 @@ cd patapon-companion
 
 #### Paso 2 — Levantar el servidor con detección automática de IP y probar en Expo Go
 
-No hace falta crear ni editar archivos `.env` ni buscar tu IP manualmente. Ejecuta el comando según tu sistema operativo para detectar automáticamente tu IPv4 local e iniciar el contenedor:
+No hace falta configurar archivos de entorno ni buscar tu IP manualmente. Ejecuta el comando según tu sistema operativo para detectar automáticamente la IPv4 local de tu interfaz con salida a internet e iniciar el contenedor de forma interactiva:
 
 - **En Linux / macOS:**
   ```bash
-  HOST_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}' || ipconfig getifaddr en0) docker compose up dev
+  HOST_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}' || ipconfig getifaddr en0) docker compose run --rm --service-ports dev
   ```
 - **En Windows (PowerShell):**
   ```powershell
-  $env:HOST_IP = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|vEthernet|WSL|Docker' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1).IPAddress; docker compose up dev
+  $env:HOST_IP = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceIndex (Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric | Select-Object -First 1).InterfaceIndex).IPAddress; docker compose run --rm --service-ports dev
   ```
 
-Este comando instalará las dependencias dentro del volumen Linux aislado (`node_modules_cache`), expondrá los puertos `8081`, `19000` y `19001` e iniciará Metro Bundler (`npx expo start --clear`). Espera a que aparezca el código QR en la terminal y escanéalo con la aplicación **Expo Go** en tu teléfono (conectado a la misma red Wi-Fi) para probar los cambios en tiempo real.
+Este comando instalará las dependencias dentro del volumen Linux aislado (`node_modules_cache`), expondrá los puertos `8081`, `19000` y `19001` e iniciará Metro Bundler (`npx expo start --clear`).
+
+> **Nota:** Si Expo pregunta en consola si deseas iniciar sesión, baja con las flechas hasta **`Proceed anonymously`** y presiona **Enter**. Luego espera el código QR en la terminal y escanéalo con **Expo Go** en tu teléfono (conectado a la misma red Wi-Fi) para probar los cambios en tiempo real.
 
 ---
 

@@ -101,23 +101,29 @@ output/Patapon3Companion.apk
 
 ---
 
-## Estructura del proyecto
+## Gestión del entorno Docker (Detener y Activar)
 
-```text
-.
-├── app/                 # Pantallas y rutas de la aplicación (Expo Router)
-├── assets/              # Imágenes, íconos y recursos gráficos
-├── components/          # Componentes reutilizables de interfaz
-├── constants/           # Tema visual, índices de navegación y mapa de assets
-├── contexts/            # Contextos globales de React (idioma)
-├── data/                # Datos estáticos de héroes, clases, equipamiento y encantamientos
-├── database/            # Esquema, seed y repositorios de SQLite (expo-sqlite)
-├── locales/             # Traducciones de la interfaz (es / en)
-├── models/              # Definiciones de tipos e interfaces TypeScript
-├── scripts/
-│   └── validateData.ts  # Script de validación de integridad de datos
-├── Dockerfile           # Imagen portable con Node 20, JDK 17 y Android SDK/NDK
-├── docker-compose.yml   # Orquestación de los servicios `dev` y `builder`
-├── .dockerignore        # Exclusiones del contexto de construcción de Docker
-└── .env.example         # Plantilla de variables de entorno (HOST_IP)
+### Cómo detener el entorno al terminar de programar
+
+1. Presiona `Ctrl + C` en la terminal donde está corriendo el servidor de desarrollo.
+2. Ejecuta el siguiente comando para detener y liberar los contenedores en ejecución:
+
+```bash
+docker compose down
 ```
+
+> `docker compose down` **no borra** tus dependencias ni cachés guardadas: todo se conserva en los volúmenes nombrados `node_modules_cache` y `gradle_cache`, por lo que no tendrás que volver a descargar todo desde cero.
+
+### Cómo volver a activarlo en cualquier momento (una vez ya instalado)
+
+1. Entra a la carpeta del proyecto:
+   ```bash
+   cd patapon-companion
+   ```
+2. Si tu computadora cambió de red Wi-Fi o recibió una nueva IP local, actualiza el valor de `HOST_IP` en el archivo `.env` antes de iniciar.
+3. Levanta nuevamente el entorno de desarrollo:
+   ```bash
+   docker compose up dev
+   ```
+
+El contenedor iniciará en segundos reutilizando la imagen y los volúmenes ya creados.

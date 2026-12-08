@@ -46,46 +46,30 @@ git clone https://github.com/CSebastianFO/patapon-companion.git
 cd patapon-companion
 ```
 
-#### Paso 2 — Configurar la IP local (`.env`)
+#### Paso 2 — Levantar el servidor con detección automática de IP y probar en Expo Go
 
-Copia el archivo de ejemplo `.env.example` a `.env` para configurar la dirección IPv4 local de tu computadora (necesaria para conectar **Expo Go** desde tu teléfono físico):
+No hace falta crear ni editar archivos `.env` ni buscar tu IP manualmente. Ejecuta el comando según tu sistema operativo para detectar automáticamente tu IPv4 local e iniciar el contenedor:
 
-- **Windows (PowerShell):**
-  ```powershell
-  Copy-Item .env.example .env
-  ```
-- **Linux / macOS:**
+- **En Linux / macOS:**
   ```bash
-  cp .env.example .env
+  HOST_IP=$(ip route get 1.1.1.1 2>/dev/null | awk '{print $7; exit}' || ipconfig getifaddr en0) docker compose up dev
+  ```
+- **En Windows (PowerShell):**
+  ```powershell
+  $env:HOST_IP = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceAlias -notmatch 'Loopback|vEthernet|WSL|Docker' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1).IPAddress; docker compose up dev
   ```
 
-Abre el archivo `.env` y reemplaza `192.168.1.X` con la dirección IPv4 local de tu equipo:
-
-```env
-HOST_IP=192.168.1.X
-```
-
-> Si no defines `HOST_IP`, el contenedor usará `localhost` por defecto.
-
-#### Paso 3 — Levantar el servidor y probar en Expo Go
-
-Inicia el servicio `dev` con Docker Compose:
-
-```bash
-docker compose up dev
-```
-
-Este comando instalará las dependencias dentro del volumen Linux aislado (`node_modules_cache`), expondrá los puertos `8081`, `19000` y `19001` e iniciará Metro Bundler (`npx expo start --clear`). Espera a que aparezca el código QR en la terminal y escanéalo con la aplicación **Expo Go** en tu teléfono (asegurándote de que ambos dispositivos estén conectados a la misma red Wi-Fi) para desarrollar y comprobar los cambios en tiempo real.
+Este comando instalará las dependencias dentro del volumen Linux aislado (`node_modules_cache`), expondrá los puertos `8081`, `19000` y `19001` e iniciará Metro Bundler (`npx expo start --clear`). Espera a que aparezca el código QR en la terminal y escanéalo con la aplicación **Expo Go** en tu teléfono (conectado a la misma red Wi-Fi) para probar los cambios en tiempo real.
 
 ---
 
 ### Fase 2: Compilar el APK tras comprobar todos los cambios
 
-#### Paso 4 — Detener el entorno de desarrollo
+#### Paso 3 — Detener el servidor de desarrollo
 
 Una vez verificados todos los cambios en Expo Go, presiona `Ctrl + C` en la terminal donde está corriendo el servicio `dev` (o abre otra terminal en la raíz del proyecto).
 
-#### Paso 5 — Generar el instalador `.apk`
+#### Paso 4 — Generar el instalador `.apk`
 
 Ejecuta el servicio `builder`:
 
@@ -120,10 +104,4 @@ docker compose down
    ```bash
    cd patapon-companion
    ```
-2. Si tu computadora cambió de red Wi-Fi o recibió una nueva IP local, actualiza el valor de `HOST_IP` en el archivo `.env` antes de iniciar.
-3. Levanta nuevamente el entorno de desarrollo:
-   ```bash
-   docker compose up dev
-   ```
-
-El contenedor iniciará en segundos reutilizando la imagen y los volúmenes ya creados.
+2. Vuelve a ejecutar el comando de arranque con detección automática de IP de tu sistema operativo (**Paso 2**). Funcionará inmediatamente incluso si cambiaste de red Wi-Fi, reutilizando la imagen y los volúmenes ya creados.
